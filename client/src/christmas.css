@@ -11,11 +11,11 @@ body.xmas-active {
   min-height: 100dvh;
   width: 100%;
   background:
-    radial-gradient(circle at 20% 15%, rgba(253, 224, 71, 0.24) 0%, transparent 45%),
-    radial-gradient(circle at 80% 18%, rgba(248, 113, 113, 0.24) 0%, transparent 45%),
-    radial-gradient(circle at 50% 85%, rgba(254, 240, 138, 0.18) 0%, transparent 50%),
-    linear-gradient(160deg, #14532d 0%, #166534 38%, #991b1b 82%, #b91c1c 100%);
-  color: #fffbeb;
+    radial-gradient(circle at 20% 15%, rgba(253, 224, 71, 0.18) 0%, transparent 45%),
+    radial-gradient(circle at 80% 20%, rgba(96, 165, 250, 0.22) 0%, transparent 48%),
+    radial-gradient(circle at 50% 88%, rgba(248, 113, 113, 0.22) 0%, transparent 50%),
+    linear-gradient(165deg, #0b2545 0%, #134074 45%, #1d4e6b 76%, #5c1922 100%);
+  color: #f8fafc;
   font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
   position: relative;
   overflow-x: hidden;
@@ -120,20 +120,23 @@ body.xmas-active {
 }
 
 .xmas-card {
-  background: linear-gradient(180deg, #fffdf7 0%, #fff5f5 100%);
-  border: 3px solid #dc2626;
-  outline: 2px solid #fbbf24;
+  background:
+    radial-gradient(circle at 50% 18%, rgba(253, 224, 71, 0.16) 0%, transparent 58%),
+    linear-gradient(180deg, rgba(16, 50, 86, 0.82) 0%, rgba(19, 36, 64, 0.88) 100%);
+  border: 1.5px solid rgba(253, 224, 71, 0.58);
+  outline: none;
   border-radius: 24px;
   padding: 26px 22px;
   text-align: center;
+  backdrop-filter: blur(14px);
   box-shadow:
-    0 22px 54px rgba(0, 0, 0, 0.35),
-    0 0 36px rgba(253, 224, 71, 0.22);
+    0 22px 54px rgba(0, 0, 0, 0.4),
+    0 0 36px rgba(96, 165, 250, 0.18);
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 14px;
-  color: #14532d;
+  color: #f8fafc;
 }
 
 .xmas-hero-art {
@@ -200,14 +203,14 @@ body.xmas-active {
   to { opacity: 1; transform: scale(1.1); }
 }
 
-/* Santa & Reindeer Sleigh Flying Across Screen */
+/* Santa & Reindeer Sleigh Flying Behind Card */
 .xmas-sleigh-track {
   position: fixed;
   top: 28px;
   left: 0;
   width: 100%;
   pointer-events: none;
-  z-index: 4;
+  z-index: 1;
   overflow: hidden;
   height: 120px;
 }
