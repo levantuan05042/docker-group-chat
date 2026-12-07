@@ -2,41 +2,117 @@ import './christmas.css';
 import QRCode from 'qrcode';
 import { getRandomChristmasWish, TOTAL_CHRISTMAS_WISHES } from './christmasWishes.js';
 
-function playChristmasChime() {
-  const AudioCtx = window.AudioContext || window.webkitAudioContext;
-  if (!AudioCtx) return;
-  try {
-    const ctx = new AudioCtx();
-    // Gentle "Jingle Bells" opening motif: E5 E5 E5 - E5 E5 E5 - E5 G5 C5 D5 E5
-    const notes = [
-      { f: 659.25, t: 0.0, d: 0.16 },
-      { f: 659.25, t: 0.18, d: 0.16 },
-      { f: 659.25, t: 0.36, d: 0.32 },
-      { f: 659.25, t: 0.72, d: 0.16 },
-      { f: 659.25, t: 0.90, d: 0.16 },
-      { f: 659.25, t: 1.08, d: 0.32 },
-      { f: 659.25, t: 1.44, d: 0.16 },
-      { f: 783.99, t: 1.62, d: 0.16 },
-      { f: 523.25, t: 1.80, d: 0.22 },
-      { f: 587.33, t: 2.04, d: 0.14 },
-      { f: 659.25, t: 2.20, d: 0.45 }
+class ChristmasMusicPlayer {
+  constructor() {
+    this.ctx = null;
+    this.playing = false;
+    this.timer = null;
+    this.step = 0;
+    // "We Wish You a Merry Christmas" + "Jingle Bells" warm music-box medley
+    this.melody = [
+      // We Wish You a Merry Christmas
+      { f: 392.00, b: 0.34, c: 261.63 }, // G4
+      { f: 523.25, b: 0.34, c: 261.63 }, // C5
+      { f: 523.25, b: 0.17 },            // C5
+      { f: 587.33, b: 0.17 },            // D5
+      { f: 523.25, b: 0.17 },            // C5
+      { f: 493.88, b: 0.17 },            // B4
+      { f: 440.00, b: 0.34, c: 220.00 }, // A4
+      { f: 440.00, b: 0.34 },            // A4
+      { f: 440.00, b: 0.34, c: 174.61 }, // A4
+      { f: 587.33, b: 0.34 },            // D5
+      { f: 587.33, b: 0.17 },            // D5
+      { f: 659.25, b: 0.17 },            // E5
+      { f: 587.33, b: 0.17 },            // D5
+      { f: 523.25, b: 0.17 },            // C5
+      { f: 493.88, b: 0.34, c: 196.00 }, // B4
+      { f: 392.00, b: 0.34 },            // G4
+      { f: 392.00, b: 0.34, c: 196.00 }, // G4
+      { f: 659.25, b: 0.34 },            // E5
+      { f: 659.25, b: 0.17 },            // E5
+      { f: 698.46, b: 0.17 },            // F5
+      { f: 659.25, b: 0.17 },            // E5
+      { f: 587.33, b: 0.17 },            // D5
+      { f: 523.25, b: 0.34, c: 261.63 }, // C5
+      { f: 440.00, b: 0.34 },            // A4
+      { f: 392.00, b: 0.17 },            // G4
+      { f: 392.00, b: 0.17 },            // G4
+      { f: 440.00, b: 0.34, c: 174.61 }, // A4
+      { f: 587.33, b: 0.34, c: 196.00 }, // D5
+      { f: 493.88, b: 0.34 },            // B4
+      { f: 523.25, b: 0.68, c: 261.63 }, // C5
+      // Jingle Bells chorus
+      { f: 659.25, b: 0.24, c: 261.63 }, // E5
+      { f: 659.25, b: 0.24 },            // E5
+      { f: 659.25, b: 0.48 },            // E5
+      { f: 659.25, b: 0.24, c: 261.63 }, // E5
+      { f: 659.25, b: 0.24 },            // E5
+      { f: 659.25, b: 0.48 },            // E5
+      { f: 659.25, b: 0.24, c: 261.63 }, // E5
+      { f: 783.99, b: 0.24 },            // G5
+      { f: 523.25, b: 0.32 },            // C5
+      { f: 587.33, b: 0.16 },            // D5
+      { f: 659.25, b: 0.72, c: 261.63 }  // E5
     ];
-    const now = ctx.currentTime;
-    notes.forEach(({ f, t, d }) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(f, now + t);
-      gain.gain.setValueAtTime(0.001, now + t);
-      gain.gain.linearRampToValueAtTime(0.18, now + t + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + t + d);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now + t);
-      osc.stop(now + t + d + 0.02);
-    });
-  } catch {
-    // Ignore audio errors
+  }
+
+  playNote(freq, dur, vol = 0.14) {
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const overtone = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+    overtone.type = 'triangle';
+    overtone.frequency.setValueAtTime(freq * 2, now);
+
+    const overGain = this.ctx.createGain();
+    overGain.gain.setValueAtTime(0.18, now);
+
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(vol, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + dur * 1.15);
+
+    osc.connect(gain);
+    overtone.connect(overGain);
+    overGain.connect(gain);
+    gain.connect(this.ctx.destination);
+
+    osc.start(now);
+    overtone.start(now);
+    osc.stop(now + dur * 1.2);
+    overtone.stop(now + dur * 1.2);
+  }
+
+  start() {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!this.ctx) this.ctx = new AudioCtx();
+    if (this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+    if (this.playing) return;
+    this.playing = true;
+    this.scheduleNext();
+  }
+
+  scheduleNext() {
+    if (!this.playing) return;
+    const note = this.melody[this.step % this.melody.length];
+    this.playNote(note.f, note.b, 0.13);
+    if (note.c) this.playNote(note.c, note.b * 1.8, 0.06);
+    this.step++;
+    this.timer = setTimeout(() => this.scheduleNext(), Math.round(note.b * 1000));
+  }
+
+  stop() {
+    this.playing = false;
+    if (this.timer) {
+      clearTimeout(this.timer);
+      this.timer = null;
+    }
   }
 }
 
@@ -271,12 +347,12 @@ export function initChristmasApp(mode = 'wish') {
   } else {
     let currentWish = wish;
     let musicEnabled = true;
+    const player = new ChristmasMusicPlayer();
     const chimeBtn = document.getElementById('xmas-btn-chime');
 
-    // Auto-play chime on load (and fallback on first tap if browser blocks autoplay)
-    playChristmasChime();
+    player.start();
     const unlockOnce = () => {
-      if (musicEnabled) playChristmasChime();
+      if (musicEnabled) player.start();
       window.removeEventListener('pointerdown', unlockOnce);
     };
     window.addEventListener('pointerdown', unlockOnce, { once: true });
@@ -285,7 +361,8 @@ export function initChristmasApp(mode = 'wish') {
       e.stopPropagation();
       musicEnabled = !musicEnabled;
       chimeBtn.textContent = musicEnabled ? '🔊 Nhạc: Bật' : '🔇 Nhạc: Tắt';
-      if (musicEnabled) playChristmasChime();
+      if (musicEnabled) player.start();
+      else player.stop();
     });
 
     document.getElementById('xmas-btn-save-wish')?.addEventListener('click', () => downloadWishImage(currentWish));
@@ -303,7 +380,7 @@ export function initChristmasApp(mode = 'wish') {
         void textEl.offsetWidth;
         textEl.style.animation = '';
       }
-      if (musicEnabled) playChristmasChime();
+      if (musicEnabled) player.start();
     });
   }
 }
