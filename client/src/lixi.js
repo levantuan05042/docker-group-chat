@@ -257,10 +257,6 @@ class LixiApp {
         <section class="lixi-card lixi-stage" id="lixi-play-view">
           <div class="lixi-spring-banner">🌸 Cung Chúc Tân Xuân • An Khang Thịnh Vượng 🌼</div>
 
-          <div class="lixi-kid-row">
-            <input id="lixi-kid-name" class="lixi-input" type="text" maxlength="32" placeholder="Nhập tên cháu (ví dụ: Bé Bắp, Cu Tý...)" />
-          </div>
-
           <div class="lixi-cylinder-zone" id="lixi-cylinder-zone" title="Kéo qua lại hoặc lắc điện thoại để xóc ống quẻ!">
             <div class="lixi-aura"></div>
             <div class="lixi-dragon-phoenix">${DRAGON_PHOENIX_SVG}</div>
@@ -365,7 +361,7 @@ class LixiApp {
       <div class="lixi-result-backdrop hidden" id="lixi-result-modal">
         <div class="lixi-envelope-card">
           <div class="lixi-envelope-flap" id="lixi-result-stick">Quẻ Số 08 • Đại Cát</div>
-          <p class="lixi-envelope-kid" id="lixi-result-kid">Lộc lì xì dành tặng: Cháu ngoan</p>
+          <p class="lixi-envelope-kid">🧧 Lộc lì xì may mắn đầu xuân</p>
           <div class="lixi-amount-box">
             <div class="lixi-amount-value" id="lixi-result-amount">50.000đ</div>
             <div class="lixi-amount-tier" id="lixi-result-tier">Tấn Tài Tấn Lộc</div>
@@ -430,7 +426,6 @@ class LixiApp {
       shareFundId: document.getElementById('lixi-share-fund-id'),
       shareUrlInput: document.getElementById('lixi-share-url-input'),
       btnCopyLink: document.getElementById('lixi-btn-copy-link'),
-      kidName: document.getElementById('lixi-kid-name'),
       zone: document.getElementById('lixi-cylinder-zone'),
       wrap: document.getElementById('lixi-cylinder-wrap'),
       winningStick: document.getElementById('lixi-winning-stick'),
@@ -455,7 +450,6 @@ class LixiApp {
       statTotal: document.getElementById('lixi-stat-total'),
       modal: document.getElementById('lixi-result-modal'),
       resStick: document.getElementById('lixi-result-stick'),
-      resKid: document.getElementById('lixi-result-kid'),
       resAmount: document.getElementById('lixi-result-amount'),
       resTier: document.getElementById('lixi-result-tier'),
       resBlessing: document.getElementById('lixi-result-blessing'),
@@ -906,7 +900,7 @@ class LixiApp {
       }
     });
 
-    // Close result modal for next kid
+    // Close result modal for next turn
     this.els.btnNext.addEventListener('click', () => {
       this.els.modal.classList.add('hidden');
       this.els.winningStick.classList.remove('popped');
@@ -916,8 +910,6 @@ class LixiApp {
       this.updateMeter();
       this.els.btnShake.disabled = false;
       this.els.btnShake.textContent = '🎋 Giữ Hoặc Nhấn Để Lắc';
-      this.els.kidName.value = '';
-      this.els.kidName.focus();
       this.refreshPlayStatus();
     });
   }
@@ -1114,10 +1106,9 @@ class LixiApp {
     }
     this.setShakingVisual(false);
 
-    const kidName = (this.els.kidName.value || '').trim() || 'Cháu ngoan';
     const res = await this.apiFetch('/api/lixi/draw', {
       method: 'POST',
-      body: JSON.stringify({ fundId: this.playFundId, kidName })
+      body: JSON.stringify({ fundId: this.playFundId })
     });
 
     if (!res.ok || !res.data) {
@@ -1137,7 +1128,6 @@ class LixiApp {
 
     setTimeout(() => {
       this.els.resStick.textContent = `Quẻ Số ${result.stickNumber} • ${result.tier}`;
-      this.els.resKid.textContent = `Lộc lì xì dành tặng: ${result.kidName}`;
       this.els.resAmount.textContent = formatVND(result.amount);
       this.els.resTier.textContent = result.title;
       this.els.resBlessing.textContent = result.blessing;
@@ -1227,14 +1217,14 @@ class LixiApp {
     this.els.statTotal.textContent = formatVND(totalSum);
 
     if (totalCount === 0) {
-      this.els.historyList.innerHTML = '<div class="lixi-empty">Chưa có cháu nào lắc quẻ trong quỹ này.</div>';
+      this.els.historyList.innerHTML = '<div class="lixi-empty">Chưa có lượt lắc quẻ nào trong quỹ này.</div>';
       return;
     }
 
-    this.els.historyList.innerHTML = history.map((item) => `
+    this.els.historyList.innerHTML = history.map((item, idx) => `
       <div class="lixi-history-item">
         <div>
-          <b>${this.escapeHtml(item.kidName)}</b>
+          <b>${this.escapeHtml(item.kidName || `Lượt #${totalCount - idx}`)}</b>
           <span style="opacity:0.72;font-size:0.75rem;"> • Quẻ #${this.escapeHtml(item.stickNumber)} (${this.escapeHtml(item.time)})</span>
         </div>
         <span class="lixi-history-amount">+${formatVND(item.amount)}</span>

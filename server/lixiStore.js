@@ -171,7 +171,7 @@ export function drawLixi(rawFundId, rawKidName) {
   const stickNumber = String(Math.floor(Math.random() * 68) + 1).padStart(2, '0');
   const tier = FORTUNE_TIERS[Math.floor(Math.random() * FORTUNE_TIERS.length)];
   const blessing = BLESSINGS[Math.floor(Math.random() * BLESSINGS.length)];
-  const kidName = (String(rawKidName || '').trim().slice(0, 32)) || 'Cháu ngoan';
+  const kidName = (String(rawKidName || '').trim().slice(0, 32)) || `Lượt #${fund.history.length + 1}`;
   const time = new Date().toLocaleTimeString('vi-VN', {
     hour: '2-digit',
     minute: '2-digit',
