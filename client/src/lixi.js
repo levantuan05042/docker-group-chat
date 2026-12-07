@@ -134,8 +134,9 @@ function parseRouteLocation() {
     pathFundId = parts[1];
   }
   const queryFundId = new URLSearchParams(window.location.search).get('quy') || '';
+  const hasExplicitFund = Boolean(queryFundId || pathFundId);
   const fundId = (queryFundId || pathFundId || DEFAULT_FUND_ID).trim().toLowerCase();
-  return { view, fundId };
+  return { view, fundId, hasExplicitFund };
 }
 
 class LixiApp {
@@ -147,10 +148,11 @@ class LixiApp {
     }
 
     const initial = typeof opts === 'string'
-      ? { view: opts, fundId: DEFAULT_FUND_ID }
-      : { view: opts.view || 'play', fundId: opts.fundId || DEFAULT_FUND_ID };
+      ? { view: opts, fundId: DEFAULT_FUND_ID, hasExplicitFund: false }
+      : { view: opts.view || 'play', fundId: opts.fundId || DEFAULT_FUND_ID, hasExplicitFund: Boolean(opts.hasExplicitFund) };
 
     this.view = initial.view === 'admin' ? 'admin' : 'play';
+    this.hasExplicitFund = initial.hasExplicitFund;
     this.playFundId = initial.fundId || DEFAULT_FUND_ID;
     this.playFundName = 'Chùa Vừa Làm Vừa Tu • Xin Lộc May Mắn';
     this.fundExists = true;
@@ -233,6 +235,7 @@ class LixiApp {
             <button id="lixi-btn-switch-fund" class="lixi-pill-btn" title="Nhập mã quỹ khác để lắc">🔄 Đổi Quỹ</button>
             <button id="lixi-btn-motion" class="lixi-pill-btn" title="Bật cảm biến lắc điện thoại">📱 Lắc Máy: Chờ</button>
             <button id="lixi-btn-sound" class="lixi-pill-btn active" title="Bật/Tắt âm thanh">🔊 Âm Thanh</button>
+            <button id="lixi-btn-open-admin" class="lixi-lock-btn" title="Chủ quỹ đăng nhập chỉnh quỹ">🔒</button>
           </div>
         </header>
 
@@ -511,6 +514,10 @@ class LixiApp {
       this.els.pinModal.classList.add('hidden');
       this.disconnectAdminSocket();
       await this.refreshPlayStatus();
+      // If user visits bare /lixi without ?quy=..., prompt to Join/Create/Login like a room
+      if (!this.hasExplicitFund && !pushHistory) {
+        this.openPinModal('create');
+      }
     }
 
     this.view = targetAdmin ? 'admin' : 'play';

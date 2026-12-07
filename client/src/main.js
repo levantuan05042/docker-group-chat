@@ -791,8 +791,9 @@ window.addEventListener('DOMContentLoaded', () => {
       pathFundId = parts[1];
     }
     const queryFundId = new URLSearchParams(window.location.search).get('quy') || '';
+    const hasExplicitFund = Boolean(queryFundId || pathFundId);
     const fundId = (queryFundId || pathFundId || 'mac-dinh').trim().toLowerCase();
-    import('./lixi.js').then(({ initLixiApp }) => initLixiApp({ view, fundId }));
+    import('./lixi.js').then(({ initLixiApp }) => initLixiApp({ view, fundId, hasExplicitFund }));
     return;
   }
   new ChuaOnlineApp();
