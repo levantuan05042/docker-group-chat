@@ -773,6 +773,11 @@ class ChuaOnlineApp {
 
 window.addEventListener('DOMContentLoaded', () => {
   const normalizedPath = window.location.pathname.replace(/\/+$/, '') || '/';
+  if (normalizedPath === '/giangsinh' || normalizedPath === '/noel' || normalizedPath === '/giangsinh/qr') {
+    const mode = normalizedPath === '/giangsinh/qr' ? 'qr' : 'wish';
+    import('./christmas.js').then(({ initChristmasApp }) => initChristmasApp(mode));
+    return;
+  }
   if (normalizedPath === '/lixi' || normalizedPath.startsWith('/lixi/')) {
     const parts = normalizedPath.split('/').filter(Boolean);
     let view = 'play';
