@@ -456,23 +456,38 @@ body.xmas-active {
   }
 }
 
-/* Print only the QR poster cleanly */
+/* Print only the QR poster cleanly (remove browser date/time & URL headers/footers) */
 @media print {
+  @page {
+    margin: 0;
+  }
   body.xmas-active {
     background: #ffffff !important;
+    padding: 18mm 12mm !important;
   }
   .xmas-snow-canvas,
+  .xmas-fairy-lights,
+  .xmas-sleigh-track,
   .xmas-header,
   .xmas-no-print {
     display: none !important;
+  }
+  .xmas-shell {
+    min-height: auto !important;
+    padding: 0 !important;
   }
   .xmas-card {
     background: #ffffff !important;
     border: none !important;
     box-shadow: none !important;
+    padding: 0 !important;
   }
   .xmas-qr-poster {
     margin: 0 auto;
     box-shadow: none !important;
+  }
+  .xmas-footer {
+    color: #991b1b !important;
+    margin-top: 10px;
   }
 }

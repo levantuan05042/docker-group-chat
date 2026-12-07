@@ -1,4 +1,4 @@
-import{l as k}from"./index-C-CiZ6qJ.js";const b=(o="福")=>`
+import{l as k}from"./index-Ck4sFT0L.js";const b=(o="福")=>`
 <svg viewBox="0 0 100 175" class="lixi-lantern-svg" aria-hidden="true">
   <defs>
     <radialGradient id="lanternGlow-${o}" cx="50%" cy="44%" r="55%">
