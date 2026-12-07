@@ -1,10 +1,8 @@
 /* Giáng Sinh An Lành • Trang Lời Chúc & In Mã QR */
 html.xmas-active,
 body.xmas-active {
-  height: auto;
-  min-height: 100%;
-  overflow-x: hidden;
-  overflow-y: auto;
+  height: 100dvh;
+  overflow: hidden;
 }
 
 .xmas-page {
@@ -30,15 +28,16 @@ body.xmas-active {
 
 .xmas-shell {
   max-width: 680px;
-  min-height: 100dvh;
+  height: 100dvh;
   margin: 0 auto;
-  padding: 18px 14px 32px;
+  padding: 12px 14px;
   position: relative;
   z-index: 2;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 14px;
+  gap: 10px;
+  overflow: hidden;
 }
 
 .xmas-header {
@@ -135,9 +134,9 @@ body.xmas-active {
 
 .xmas-hero-art {
   width: 100%;
-  max-width: 500px;
+  max-width: 460px;
   height: auto;
-  max-height: 255px;
+  max-height: clamp(130px, 24dvh, 230px);
   object-fit: contain;
   filter: drop-shadow(0 10px 26px rgba(250, 204, 21, 0.35));
   animation: xmasFloat 3.8s ease-in-out infinite;
@@ -160,9 +159,9 @@ body.xmas-active {
 
 .xmas-poster-art {
   width: 100%;
-  max-width: 280px;
+  max-width: 240px;
   height: auto;
-  max-height: 150px;
+  max-height: clamp(90px, 16dvh, 135px);
   object-fit: contain;
   margin-bottom: 2px;
 }
@@ -338,8 +337,12 @@ body.xmas-active {
 .xmas-qr-canvas {
   border-radius: 12px;
   border: 2px solid #fde047;
-  padding: 8px;
+  padding: 6px;
   background: #ffffff;
+  max-width: min(210px, 28dvh);
+  max-height: min(210px, 28dvh);
+  width: auto !important;
+  height: auto !important;
 }
 
 .xmas-qr-url {
@@ -461,7 +464,10 @@ body.xmas-active {
   @page {
     margin: 0;
   }
+  html.xmas-active,
   body.xmas-active {
+    height: auto !important;
+    overflow: visible !important;
     background: #ffffff !important;
     padding: 18mm 12mm !important;
   }
