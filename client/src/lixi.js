@@ -510,13 +510,14 @@ class LixiApp {
       sessionStorage.setItem(ADMIN_FUND_KEY, this.adminFundId);
       this.connectAdminSocket();
     } else {
+      // Bare /lixi without ?quy=... -> show Login / Register Fund screen ONLY (no shake view behind)
+      if (!this.hasExplicitFund && !pushHistory) {
+        this.showAdminGateOnly();
+        return;
+      }
       this.els.pinModal.classList.add('hidden');
       this.disconnectAdminSocket();
       await this.refreshPlayStatus();
-      // If user visits bare /lixi without ?quy=..., prompt to Join/Create/Login like a room
-      if (!this.hasExplicitFund && !pushHistory) {
-        this.openPinModal('create');
-      }
     }
 
     this.view = targetAdmin ? 'admin' : 'play';
