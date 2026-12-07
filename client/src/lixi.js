@@ -232,7 +232,6 @@ class LixiApp {
           <div class="lixi-header-actions">
             <button id="lixi-btn-motion" class="lixi-pill-btn" title="Bật cảm biến lắc điện thoại">📱 Lắc Máy: Chờ</button>
             <button id="lixi-btn-sound" class="lixi-pill-btn active" title="Bật/Tắt âm thanh">🔊 Âm Thanh</button>
-            <button id="lixi-btn-open-admin" class="lixi-lock-btn" title="Tạo quỹ hoặc quản lý quỹ riêng">🔒</button>
           </div>
         </header>
 
@@ -288,6 +287,9 @@ class LixiApp {
           <p class="lixi-hint" id="lixi-play-hint">
             Mẹo: Nhấn hoặc giữ nút <b>Giữ Hoặc Nhấn Để Lắc</b> để tăng độ tụ lộc, <b>thả tay</b> để ống quẻ lắc &amp; rút lì xì (hoặc lắc điện thoại / kéo ống quẻ).
           </p>
+          <div style="margin-top:2px;">
+            <button id="lixi-btn-open-admin" class="lixi-mini-btn" style="opacity:0.72;border-color:rgba(251,191,36,0.22);">🔐 Chủ quỹ: Mở / Tạo quỹ riêng</button>
+          </div>
         </section>
 
         <!-- SCREEN 2: Admin View (/lixi/admin) - Isolated per fund -->
@@ -810,14 +812,16 @@ class LixiApp {
       }
 
       this.isCharging = true;
-      this.els.wrap.classList.add('charging');
-      this.els.btnShake.textContent = '🔥 Đang Tụ Lộc... Thả Tay Để Lắc!';
+      this.setShakingVisual(true);
+      this.audio.playRattle();
+      this.els.btnShake.textContent = '🔥 Đang Lắc Tụ Lộc... Thả Tay Để Rút!';
       this.shakeProgress = Math.max(this.shakeProgress, 6);
       this.updateMeter();
 
       if (this.holdInterval) clearInterval(this.holdInterval);
       this.holdInterval = setInterval(() => {
         if (!this.isCharging) return;
+        this.audio.playRattle();
         this.shakeProgress = Math.min(100, this.shakeProgress + 1.1);
         this.updateMeter();
       }, 50);
@@ -930,6 +934,9 @@ class LixiApp {
     if (res.ok && res.data) {
       this.adminState = res.data;
       this.renderConfig();
+      if (!patch.newPin) {
+        this.showToast('✓ Đã lưu cấu hình quỹ');
+      }
     }
   }
 
