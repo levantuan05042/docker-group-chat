@@ -232,7 +232,6 @@ class LixiApp {
           <div class="lixi-header-actions">
             <button id="lixi-btn-motion" class="lixi-pill-btn" title="Bật cảm biến lắc điện thoại">📱 Lắc Máy: Chờ</button>
             <button id="lixi-btn-sound" class="lixi-pill-btn active" title="Bật/Tắt âm thanh">🔊 Âm Thanh</button>
-            <a href="/" class="lixi-pill-btn" title="Quay lại Chánh Điện 3D">⛩️ Về Chánh Điện</a>
             <button id="lixi-btn-open-admin" class="lixi-lock-btn" title="Tạo quỹ hoặc quản lý quỹ riêng">🔒</button>
           </div>
         </header>
@@ -249,7 +248,6 @@ class LixiApp {
           <div class="lixi-header-actions">
             <button id="lixi-btn-goto-play" class="lixi-pill-btn active">🧧 Khóa &amp; Sang Màn Lắc</button>
             <button id="lixi-btn-logout-admin" class="lixi-pill-btn">🔒 Đổi / Đăng Xuất Quỹ</button>
-            <a href="/" class="lixi-pill-btn" title="Quay lại Chánh Điện 3D">⛩️ Về Chánh Điện</a>
           </div>
         </header>
 

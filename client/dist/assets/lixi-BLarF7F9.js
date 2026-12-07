@@ -1,4 +1,4 @@
-import{l as k}from"./index-eQ_sbUQW.js";const b=(o="福")=>`
+import{l as k}from"./index-PDSN3OSP.js";const b=(o="福")=>`
 <svg viewBox="0 0 100 175" class="lixi-lantern-svg" aria-hidden="true">
   <defs>
     <radialGradient id="lanternGlow-${o}" cx="50%" cy="44%" r="55%">
@@ -109,7 +109,6 @@ import{l as k}from"./index-eQ_sbUQW.js";const b=(o="福")=>`
           <div class="lixi-header-actions">
             <button id="lixi-btn-motion" class="lixi-pill-btn" title="Bật cảm biến lắc điện thoại">📱 Lắc Máy: Chờ</button>
             <button id="lixi-btn-sound" class="lixi-pill-btn active" title="Bật/Tắt âm thanh">🔊 Âm Thanh</button>
-            <a href="/" class="lixi-pill-btn" title="Quay lại Chánh Điện 3D">⛩️ Về Chánh Điện</a>
             <button id="lixi-btn-open-admin" class="lixi-lock-btn" title="Tạo quỹ hoặc quản lý quỹ riêng">🔒</button>
           </div>
         </header>
@@ -126,7 +125,6 @@ import{l as k}from"./index-eQ_sbUQW.js";const b=(o="福")=>`
           <div class="lixi-header-actions">
             <button id="lixi-btn-goto-play" class="lixi-pill-btn active">🧧 Khóa &amp; Sang Màn Lắc</button>
             <button id="lixi-btn-logout-admin" class="lixi-pill-btn">🔒 Đổi / Đăng Xuất Quỹ</button>
-            <a href="/" class="lixi-pill-btn" title="Quay lại Chánh Điện 3D">⛩️ Về Chánh Điện</a>
           </div>
         </header>
 
