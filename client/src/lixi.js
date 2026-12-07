@@ -832,16 +832,14 @@ class LixiApp {
       }
 
       this.isCharging = true;
-      this.setShakingVisual(true);
-      this.audio.playRattle();
-      this.els.btnShake.textContent = '🔥 Đang Lắc Tụ Lộc... Thả Tay Để Rút!';
+      this.els.wrap.classList.add('charging');
+      this.els.btnShake.textContent = '🔥 Đang Tụ Lộc... Thả Tay Để Lắc!';
       this.shakeProgress = Math.max(this.shakeProgress, 6);
       this.updateMeter();
 
       if (this.holdInterval) clearInterval(this.holdInterval);
       this.holdInterval = setInterval(() => {
         if (!this.isCharging) return;
-        this.audio.playRattle();
         this.shakeProgress = Math.min(100, this.shakeProgress + 1.1);
         this.updateMeter();
       }, 50);
