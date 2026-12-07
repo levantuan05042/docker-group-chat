@@ -230,6 +230,7 @@ class LixiApp {
             </div>
           </div>
           <div class="lixi-header-actions">
+            <button id="lixi-btn-switch-fund" class="lixi-pill-btn" title="Nhập mã quỹ khác để lắc">🔄 Đổi Quỹ</button>
             <button id="lixi-btn-motion" class="lixi-pill-btn" title="Bật cảm biến lắc điện thoại">📱 Lắc Máy: Chờ</button>
             <button id="lixi-btn-sound" class="lixi-pill-btn active" title="Bật/Tắt âm thanh">🔊 Âm Thanh</button>
           </div>
@@ -252,7 +253,7 @@ class LixiApp {
 
         <!-- SCREEN 1: Kid Play View (/lixi or /lixi?quy=...) -->
         <section class="lixi-card lixi-stage" id="lixi-play-view">
-          <div class="lixi-spring-banner">🌸 Cung Chúc Tân Xuân • An Khang Thịnh Vượng 🌼</div>
+          <div class="lixi-spring-banner" id="lixi-play-fund-banner">🧧 Quỹ: Quỹ Lộc Xuân Chung</div>
 
           <div class="lixi-cylinder-zone" id="lixi-cylinder-zone" title="Kéo qua lại hoặc lắc điện thoại để xóc ống quẻ!">
             <div class="lixi-aura"></div>
@@ -410,6 +411,8 @@ class LixiApp {
       headerPlay: document.getElementById('lixi-header-play'),
       headerAdmin: document.getElementById('lixi-header-admin'),
       playFundSubtitle: document.getElementById('lixi-play-fund-subtitle'),
+      playFundBanner: document.getElementById('lixi-play-fund-banner'),
+      btnSwitchFund: document.getElementById('lixi-btn-switch-fund'),
       adminHeaderTitle: document.getElementById('lixi-admin-header-title'),
       adminHeaderSub: document.getElementById('lixi-admin-header-sub'),
       playView: document.getElementById('lixi-play-view'),
@@ -621,8 +624,13 @@ class LixiApp {
         this.poolAvailable = Boolean(res.data.available);
         this.playFundName = res.data.fundName || 'Chùa Vừa Làm Vừa Tu • Xin Lộc May Mắn';
         this.els.playFundSubtitle.textContent = this.fundExists
-          ? `Quỹ: ${this.playFundName}`
+          ? `Mã quỹ: ${this.playFundId}`
           : `Không tìm thấy quỹ "${this.playFundId}"`;
+        if (this.els.playFundBanner) {
+          this.els.playFundBanner.textContent = this.fundExists
+            ? `🧧 Quỹ: ${this.playFundName}`
+            : `❌ Không tìm thấy quỹ "${this.playFundId}"`;
+        }
         this.els.btnShake.disabled = !this.fundExists;
         if (!this.fundExists) {
           this.els.btnShake.textContent = '❌ Không Tìm Thấy Quỹ Này';
@@ -654,6 +662,15 @@ class LixiApp {
       const route = parseRouteLocation();
       this.playFundId = route.fundId;
       this.applyView(route.view, false);
+    });
+
+    this.els.btnSwitchFund?.addEventListener('click', () => {
+      const nextId = window.prompt('Nhập mã quỹ bạn muốn lắc (ví dụ: nha-bac-tuan):', this.playFundId);
+      if (nextId === null) return;
+      const clean = nextId.trim().toLowerCase();
+      if (!clean) return;
+      this.playFundId = clean;
+      this.applyView('play', true);
     });
 
     if (this.els.btnOpenAdmin) {
