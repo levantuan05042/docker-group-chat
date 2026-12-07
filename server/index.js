@@ -5,6 +5,18 @@ import cors from 'cors';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
+import {
+  getPublicStatus,
+  drawLixi,
+  createFund,
+  loginAdmin,
+  getTokenSession,
+  logoutAdmin,
+  getAdminState,
+  updateAdminConfig,
+  resetAdminConfig,
+  clearAdminHistory
+} from './lixiStore.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -43,6 +55,97 @@ for (const p of possibleDistPaths) {
 
 console.log(`Serving static client files from: ${clientDistPath}`);
 app.use(express.static(clientDistPath));
+
+// ============================================================================
+// LÌ XÌ API (Multi-fund server-side storage & per-fund admin auth)
+// ============================================================================
+function extractBearerToken(req) {
+  const auth = req.headers.authorization || '';
+  if (auth.startsWith('Bearer ')) return auth.slice(7).trim();
+  return '';
+}
+
+function requireLixiAdmin(req, res, next) {
+  const token = extractBearerToken(req);
+  const session = getTokenSession(token);
+  if (!session) {
+    return res.status(401).json({ error: 'Unauthorized' });
+  }
+  req.lixiToken = token;
+  req.lixiFundId = session.fundId;
+  next();
+}
+
+app.get('/api/lixi/status', (req, res) => {
+  const fundId = req.query.fund || 'mac-dinh';
+  res.json(getPublicStatus(fundId));
+});
+
+app.post('/api/lixi/draw', (req, res) => {
+  const fundId = req.body?.fundId || 'mac-dinh';
+  const outcome = drawLixi(fundId, req.body?.kidName);
+  if (outcome.error === 'NOT_FOUND') {
+    return res.status(404).json({ error: 'Fund not found' });
+  }
+  if (outcome.error === 'EMPTY_POOL') {
+    return res.status(409).json({ error: 'Empty pool' });
+  }
+  const updatedState = getAdminState(outcome.result.fundId);
+  io.to(`lixi-admin:${outcome.result.fundId}`).emit('lixiAdminUpdated', updatedState);
+  res.json(outcome.result);
+});
+
+app.post('/api/lixi/funds', (req, res) => {
+  const created = createFund(req.body || {});
+  if (created.error) {
+    return res.status(400).json({ error: created.error });
+  }
+  res.status(201).json(created);
+});
+
+app.post('/api/lixi/admin/login', (req, res) => {
+  const fundId = req.body?.fundId || 'mac-dinh';
+  const auth = loginAdmin(fundId, req.body?.pin);
+  if (auth.error === 'NOT_FOUND') {
+    return res.status(404).json({ error: 'Không tìm thấy mã quỹ này' });
+  }
+  if (auth.error === 'INVALID_PIN') {
+    return res.status(401).json({ error: 'Mã PIN chưa đúng' });
+  }
+  res.json(auth);
+});
+
+app.post('/api/lixi/admin/logout', (req, res) => {
+  logoutAdmin(extractBearerToken(req));
+  res.json({ ok: true });
+});
+
+app.get('/api/lixi/admin/state', requireLixiAdmin, (req, res) => {
+  const state = getAdminState(req.lixiFundId);
+  if (!state) return res.status(404).json({ error: 'Not found' });
+  res.json(state);
+});
+
+app.put('/api/lixi/admin/config', requireLixiAdmin, (req, res) => {
+  const updated = updateAdminConfig(req.lixiFundId, req.body || {});
+  if (!updated) return res.status(404).json({ error: 'Not found' });
+  io.to(`lixi-admin:${req.lixiFundId}`).emit('lixiAdminUpdated', updated);
+  res.json(updated);
+});
+
+app.post('/api/lixi/admin/reset', requireLixiAdmin, (req, res) => {
+  const updated = resetAdminConfig(req.lixiFundId);
+  if (!updated) return res.status(404).json({ error: 'Not found' });
+  io.to(`lixi-admin:${req.lixiFundId}`).emit('lixiAdminUpdated', updated);
+  res.json(updated);
+});
+
+app.delete('/api/lixi/admin/history', requireLixiAdmin, (req, res) => {
+  const updated = clearAdminHistory(req.lixiFundId);
+  if (!updated) return res.status(404).json({ error: 'Not found' });
+  io.to(`lixi-admin:${req.lixiFundId}`).emit('lixiAdminUpdated', updated);
+  res.json(updated);
+});
 
 // Fallback to index.html for SPA
 app.get('*', (req, res, next) => {
@@ -88,6 +191,13 @@ const FORTUNES = [
 io.on('connection', (socket) => {
   let currentRoomId = 'dai-hung-bao-dien';
   let playerInfo = null;
+
+  socket.on('joinLixiAdmin', ({ token }) => {
+    const session = getTokenSession(token);
+    if (session) {
+      socket.join(`lixi-admin:${session.fundId}`);
+    }
+  });
 
   socket.on('join', ({ name, roomId = 'dai-hung-bao-dien', robeColor = '#E69500', hat = 'none', beads = true }) => {
     currentRoomId = roomId || 'dai-hung-bao-dien';

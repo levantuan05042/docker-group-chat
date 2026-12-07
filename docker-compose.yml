@@ -1,12 +1,12 @@
 services:
-  wayground-quiz:
+  chua-online-3d:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: wayground-quiz-app
+    container_name: chua-online-3d-app
     restart: unless-stopped
     ports:
-      - "5000:5000"
+      - "${PORT:-10000}:${PORT:-10000}"
     environment:
-      - PORT=5000
+      - PORT=${PORT:-10000}
       - NODE_ENV=production

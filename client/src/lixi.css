@@ -1,0 +1,1395 @@
+/* Lì Xì Đầu Xuân • Lắc Quẻ Xin Lộc */
+html.lixi-active,
+body.lixi-active {
+  height: auto;
+  min-height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.lixi-page {
+  min-height: 100dvh;
+  width: 100%;
+  background:
+    radial-gradient(circle at 50% 18%, rgba(255, 196, 61, 0.22) 0%, transparent 48%),
+    radial-gradient(circle at 15% 85%, rgba(220, 38, 38, 0.25) 0%, transparent 45%),
+    radial-gradient(circle at 85% 80%, rgba(180, 83, 9, 0.22) 0%, transparent 45%),
+    linear-gradient(165deg, #2a0705 0%, #4b0d09 45%, #1d0504 100%);
+  color: #fef3c7;
+  font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+  overflow-y: visible;
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.lixi-input,
+.lixi-qty-input {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.lixi-confetti-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 60;
+}
+
+.lixi-shell {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 14px 16px 36px;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Header */
+.lixi-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: rgba(34, 8, 6, 0.72);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  border-radius: 18px;
+  padding: 10px 14px;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.lixi-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.lixi-brand-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #dc2626, #991b1b);
+  border: 1px solid rgba(253, 224, 71, 0.55);
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  box-shadow: 0 4px 14px rgba(220, 38, 38, 0.45);
+}
+
+.lixi-brand h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.15rem;
+  font-weight: 800;
+  margin: 0;
+  color: #fde68a;
+  letter-spacing: 0.2px;
+}
+
+.lixi-brand p {
+  margin: 2px 0 0;
+  font-size: 0.76rem;
+  color: #fcd34d;
+  opacity: 0.85;
+}
+
+.lixi-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.lixi-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(251, 191, 36, 0.38);
+  background: rgba(88, 17, 13, 0.75);
+  color: #fef3c7;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.lixi-pill-btn:hover {
+  background: rgba(127, 29, 29, 0.9);
+  border-color: rgba(253, 224, 71, 0.75);
+  transform: translateY(-1px);
+}
+
+.lixi-pill-btn.active {
+  background: linear-gradient(135deg, #d97706, #b45309);
+  color: #fffbeb;
+  border-color: #fde68a;
+}
+
+/* Main Grid */
+.lixi-main-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 820px) {
+  .lixi-main-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.lixi-card {
+  background: rgba(38, 9, 7, 0.76);
+  border: 1px solid rgba(251, 191, 36, 0.32);
+  border-radius: 22px;
+  padding: 18px;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+}
+
+/* Stage */
+.lixi-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+  position: relative;
+  overflow: hidden;
+}
+
+.lixi-kid-row {
+  width: 100%;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.lixi-input {
+  flex: 1;
+  background: rgba(20, 5, 4, 0.72);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  border-radius: 12px;
+  padding: 10px 12px;
+  color: #fef3c7;
+  font-size: 0.9rem;
+  font-family: inherit;
+  outline: none;
+}
+
+.lixi-input:focus {
+  border-color: #fbbf24;
+  box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.2);
+}
+
+.lixi-input::placeholder {
+  color: rgba(253, 230, 138, 0.5);
+}
+
+.lixi-cylinder-zone {
+  position: relative;
+  width: 240px;
+  height: 270px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  touch-action: none;
+  margin: 4px 0;
+}
+
+.lixi-cylinder-zone:active {
+  cursor: grabbing;
+}
+
+.lixi-aura {
+  position: absolute;
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.32) 0%, rgba(220, 38, 38, 0.14) 55%, transparent 72%);
+  filter: blur(8px);
+  animation: lixiPulse 2.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes lixiPulse {
+  0%, 100% { transform: scale(0.95); opacity: 0.75; }
+  50% { transform: scale(1.08); opacity: 1; }
+}
+
+.lixi-cylinder-wrap {
+  --cyl-scale: 1;
+  position: relative;
+  width: 170px;
+  height: 235px;
+  transform-origin: center center;
+  transform: scale(var(--cyl-scale));
+  transition: transform 0.08s ease-out;
+}
+
+.lixi-cylinder-wrap.charging {
+  transform: scale(calc(var(--cyl-scale) * 1.03)) rotate(-4deg);
+  filter: drop-shadow(0 0 18px rgba(251, 191, 36, 0.55));
+}
+
+.lixi-cylinder-wrap.shaking {
+  animation: lixiShakeHard 0.18s infinite ease-in-out;
+}
+
+@keyframes lixiShakeHard {
+  0% { transform: scale(var(--cyl-scale)) rotate(-12deg) translate(-5px, -4px); }
+  25% { transform: scale(var(--cyl-scale)) rotate(13deg) translate(6px, -8px); }
+  50% { transform: scale(var(--cyl-scale)) rotate(-10deg) translate(-6px, 2px); }
+  75% { transform: scale(var(--cyl-scale)) rotate(11deg) translate(5px, -6px); }
+  100% { transform: scale(var(--cyl-scale)) rotate(-12deg) translate(-5px, -4px); }
+}
+
+/* Bamboo Sticks inside cylinder */
+.lixi-sticks-bundle {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 112px;
+  height: 110px;
+  pointer-events: none;
+}
+
+.lixi-stick {
+  position: absolute;
+  bottom: 0;
+  width: 14px;
+  height: 92px;
+  border-radius: 5px 5px 2px 2px;
+  background: linear-gradient(90deg, #b45309, #f59e0b 45%, #d97706);
+  border: 1px solid #fde68a;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  transform-origin: bottom center;
+  transition: transform 0.15s ease;
+}
+
+.lixi-stick::before {
+  content: '福';
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 9px;
+  font-weight: 800;
+  color: #991b1b;
+  background: #fef08a;
+  width: 11px;
+  height: 14px;
+  border-radius: 2px;
+  display: grid;
+  place-items: center;
+}
+
+.lixi-cylinder-wrap.shaking .lixi-stick:nth-child(odd) {
+  animation: stickBounceA 0.2s infinite alternate;
+}
+
+.lixi-cylinder-wrap.shaking .lixi-stick:nth-child(even) {
+  animation: stickBounceB 0.22s infinite alternate;
+}
+
+@keyframes stickBounceA {
+  from { transform: translateY(0) rotate(var(--base-rot, 0deg)); }
+  to { transform: translateY(-16px) rotate(calc(var(--base-rot, 0deg) + 6deg)); }
+}
+
+@keyframes stickBounceB {
+  from { transform: translateY(-4px) rotate(var(--base-rot, 0deg)); }
+  to { transform: translateY(-20px) rotate(calc(var(--base-rot, 0deg) - 6deg)); }
+}
+
+/* Emerging winning stick */
+.lixi-winning-stick {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%) translateY(35px) scale(0.8);
+  width: 26px;
+  height: 120px;
+  background: linear-gradient(180deg, #dc2626 0%, #dc2626 28%, #fbbf24 28%, #d97706 100%);
+  border: 2px solid #fef08a;
+  border-radius: 8px 8px 4px 4px;
+  box-shadow: 0 0 22px rgba(251, 191, 36, 0.8);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 6px;
+  color: #fef08a;
+  font-size: 11px;
+  font-weight: 800;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+}
+
+.lixi-winning-stick.popped {
+  opacity: 1;
+  transform: translateX(-50%) translateY(-46px) scale(1.08);
+}
+
+/* Bamboo Cylinder Body */
+.lixi-tube {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 132px;
+  height: 158px;
+  border-radius: 18px 18px 24px 24px;
+  background: linear-gradient(90deg, #5c1910 0%, #991b1b 28%, #b91c1c 50%, #7f1d1d 80%, #450a0a 100%);
+  border: 2px solid #fbbf24;
+  box-shadow:
+    inset 0 10px 18px rgba(0, 0, 0, 0.55),
+    inset 0 -8px 14px rgba(0, 0, 0, 0.5),
+    0 14px 28px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+}
+
+.lixi-tube-rim {
+  position: absolute;
+  top: -10px;
+  left: -4px;
+  right: -4px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, #2b0705 56%, #fbbf24 58%, #b45309 100%);
+  border: 2px solid #fde68a;
+}
+
+.lixi-tube-badge {
+  width: 72px;
+  height: 72px;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, #fef08a, #f59e0b);
+  border: 2px solid #7f1d1d;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+.lixi-tube-badge span {
+  transform: rotate(-45deg);
+  font-family: 'Playfair Display', serif;
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: #7f1d1d;
+  line-height: 1.05;
+}
+
+.lixi-tube-band {
+  position: absolute;
+  bottom: 14px;
+  left: 6px;
+  right: 6px;
+  height: 8px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #b45309, #fde68a, #b45309);
+}
+
+/* Shake Progress Meter */
+.lixi-meter-box {
+  width: 100%;
+  max-width: 340px;
+}
+
+.lixi-meter-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: #fde68a;
+  margin-bottom: 5px;
+}
+
+.lixi-meter-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(20, 5, 4, 0.8);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  overflow: hidden;
+}
+
+.lixi-meter-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: #22c55e;
+  transition: width 0.08s linear, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.lixi-controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  width: 100%;
+}
+
+.lixi-primary-btn {
+  flex: 1;
+  min-width: 185px;
+  padding: 13px 18px;
+  border-radius: 14px;
+  border: 1.5px solid #fde68a;
+  background: linear-gradient(135deg, #dc2626 0%, #b91c1c 55%, #991b1b 100%);
+  color: #fffbeb;
+  font-size: 0.98rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(220, 38, 38, 0.45);
+  transition: transform 0.12s ease, box-shadow 0.15s ease;
+}
+
+.lixi-primary-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 28px rgba(251, 191, 36, 0.35);
+}
+
+.lixi-primary-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.lixi-primary-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.lixi-secondary-btn {
+  padding: 12px 15px;
+  border-radius: 14px;
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  background: rgba(88, 17, 13, 0.82);
+  color: #fde68a;
+  font-size: 0.88rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.lixi-secondary-btn:hover {
+  background: rgba(127, 29, 29, 0.92);
+  border-color: #fde047;
+}
+
+.lixi-hint {
+  font-size: 0.78rem;
+  color: #fcd34d;
+  opacity: 0.86;
+  line-height: 1.45;
+  margin: 0;
+}
+
+/* Envelope Result Modal / Overlay */
+.lixi-result-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(12, 3, 2, 0.78);
+  backdrop-filter: blur(8px);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.lixi-result-backdrop.hidden {
+  display: none;
+}
+
+.lixi-envelope-card {
+  width: 100%;
+  max-width: 390px;
+  background: linear-gradient(170deg, #b91c1c 0%, #991b1b 55%, #7f1d1d 100%);
+  border: 2px solid #fde047;
+  border-radius: 24px;
+  padding: 24px 20px 20px;
+  text-align: center;
+  position: relative;
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.65),
+    0 0 40px rgba(251, 191, 36, 0.28);
+  animation: lixiEnvelopePop 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes lixiEnvelopePop {
+  0% { transform: scale(0.7) translateY(30px); opacity: 0; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+.lixi-envelope-flap {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: rgba(254, 240, 138, 0.16);
+  border: 1px solid rgba(253, 224, 71, 0.5);
+  color: #fef08a;
+  font-size: 0.78rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.lixi-envelope-kid {
+  font-size: 0.95rem;
+  color: #fde68a;
+  margin: 0 0 8px;
+}
+
+.lixi-amount-box {
+  background: linear-gradient(135deg, #fef9c3 0%, #fde047 100%);
+  color: #7f1d1d;
+  border-radius: 18px;
+  padding: 16px 12px;
+  margin: 8px 0 14px;
+  box-shadow: inset 0 2px 8px rgba(180, 83, 9, 0.25);
+}
+
+.lixi-amount-value {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.25rem;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.lixi-amount-tier {
+  font-size: 0.85rem;
+  font-weight: 700;
+  margin-top: 4px;
+  color: #991b1b;
+}
+
+.lixi-blessing {
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: #fffbeb;
+  background: rgba(0, 0, 0, 0.22);
+  border-radius: 14px;
+  padding: 12px;
+  margin: 0 0 16px;
+}
+
+/* Right Column: Stats, Config & History */
+.lixi-side-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.lixi-section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-family: 'Playfair Display', serif;
+  font-size: 1.05rem;
+  color: #fde68a;
+}
+
+.lixi-stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.lixi-stat-box {
+  background: rgba(20, 5, 4, 0.6);
+  border: 1px solid rgba(251, 191, 36, 0.25);
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+
+.lixi-stat-label {
+  font-size: 0.72rem;
+  color: #fcd34d;
+  opacity: 0.8;
+}
+
+.lixi-stat-val {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #fef08a;
+  margin-top: 2px;
+}
+
+.lixi-mode-toggle {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+  background: rgba(20, 5, 4, 0.65);
+  padding: 4px;
+  border-radius: 12px;
+  border: 1px solid rgba(251, 191, 36, 0.25);
+}
+
+.lixi-mode-btn {
+  flex: 1;
+  border: none;
+  border-radius: 9px;
+  padding: 8px 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  background: transparent;
+  color: #fde68a;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.lixi-mode-btn.active {
+  background: linear-gradient(135deg, #d97706, #b45309);
+  color: #fffbeb;
+}
+
+.lixi-denom-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lixi-denom-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(20, 5, 4, 0.56);
+  border: 1px solid rgba(251, 191, 36, 0.2);
+}
+
+.lixi-denom-row.disabled {
+  opacity: 0.5;
+}
+
+.lixi-denom-row input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: #f59e0b;
+  cursor: pointer;
+}
+
+.lixi-denom-label {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #fef3c7;
+}
+
+.lixi-denom-sub {
+  font-size: 0.7rem;
+  color: #fcd34d;
+  opacity: 0.78;
+}
+
+.lixi-qty-input {
+  width: 58px;
+  padding: 5px 6px;
+  border-radius: 8px;
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  background: rgba(38, 9, 7, 0.9);
+  color: #fef08a;
+  text-align: center;
+  font-weight: 700;
+  font-family: inherit;
+}
+
+.lixi-add-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.lixi-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 240px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.lixi-history-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(20, 5, 4, 0.58);
+  border: 1px solid rgba(251, 191, 36, 0.18);
+  font-size: 0.82rem;
+}
+
+.lixi-history-amount {
+  font-weight: 800;
+  color: #fde047;
+  white-space: nowrap;
+}
+
+.lixi-empty {
+  font-size: 0.82rem;
+  color: #fcd34d;
+  opacity: 0.7;
+  text-align: center;
+  padding: 12px 0;
+}
+
+.lixi-mini-btn {
+  background: transparent;
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  color: #fde68a;
+  border-radius: 8px;
+  padding: 4px 9px;
+  font-size: 0.74rem;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.lixi-mini-btn:hover {
+  background: rgba(251, 191, 36, 0.15);
+}
+
+.lixi-toast {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(28, 7, 5, 0.94);
+  border: 1px solid #fbbf24;
+  color: #fef08a;
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  z-index: 80;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+}
+
+/* 2-screen split: Play (/lixi) vs Admin (/lixi/admin) */
+.lixi-shell.lixi-shell-play {
+  max-width: 740px;
+  min-height: 100dvh;
+  justify-content: center;
+  padding: 20px 18px;
+}
+
+.lixi-shell.lixi-shell-play .lixi-stage {
+  padding: 24px 26px 22px;
+}
+
+.lixi-shell.lixi-shell-play .lixi-kid-row {
+  max-width: 460px;
+}
+
+.lixi-view-hidden {
+  display: none !important;
+}
+
+.lixi-admin-grid {
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 820px) {
+  .lixi-admin-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.lixi-lock-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(251, 191, 36, 0.25);
+  background: rgba(48, 10, 8, 0.55);
+  color: rgba(254, 240, 138, 0.7);
+  display: grid;
+  place-items: center;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.lixi-lock-btn:hover {
+  background: rgba(127, 29, 29, 0.85);
+  color: #fef08a;
+  border-color: rgba(253, 224, 71, 0.7);
+}
+
+.lixi-pin-card {
+  width: 100%;
+  max-width: 340px;
+  background: rgba(38, 9, 7, 0.96);
+  border: 1.5px solid #fbbf24;
+  border-radius: 20px;
+  padding: 20px;
+  text-align: center;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.72);
+}
+
+.lixi-pin-card h3 {
+  font-family: 'Playfair Display', serif;
+  color: #fde68a;
+  margin: 0 0 6px;
+  font-size: 1.1rem;
+}
+
+.lixi-pin-card p {
+  margin: 0 0 14px;
+  font-size: 0.8rem;
+  color: #fcd34d;
+  opacity: 0.85;
+}
+
+.lixi-pin-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.lixi-pin-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(251, 191, 36, 0.25);
+}
+
+.lixi-pin-input-sm {
+  width: 96px;
+  text-align: center;
+  letter-spacing: 3px;
+  font-weight: 800;
+}
+
+/* ============================================================
+   TẾT SPRING DECORATIONS (Đào, Mai, Đèn Lồng, Rồng Phượng, Pháo Hoa)
+   ============================================================ */
+.lixi-spring-bg-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Hanging Red Lanterns */
+.lixi-lantern {
+  position: fixed;
+  top: -6px;
+  width: 86px;
+  pointer-events: none;
+  z-index: 3;
+  transform-origin: top center;
+  filter: drop-shadow(0 8px 24px rgba(239, 68, 68, 0.65));
+}
+
+.lixi-lantern-left {
+  left: 168px;
+  animation: lixiSwaySlow 4.2s ease-in-out infinite;
+}
+
+.lixi-lantern-right {
+  right: 168px;
+  animation: lixiSwaySlow 4.8s ease-in-out infinite reverse;
+}
+
+.lixi-lantern-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+@media (max-width: 1180px) {
+  .lixi-lantern { width: 66px; }
+  .lixi-lantern-left { left: 22px; }
+  .lixi-lantern-right { right: 22px; }
+}
+
+@media (max-width: 640px) {
+  .lixi-lantern {
+    width: 42px;
+    opacity: 0.92;
+  }
+  .lixi-lantern-left { left: 4px; }
+  .lixi-lantern-right { right: 4px; }
+}
+
+@keyframes lixiSwaySlow {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(4deg); }
+}
+
+/* Tết Vertical Couplets (Câu Đối Đỏ) on Desktop */
+.lixi-couplet {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 18px 14px;
+  background: linear-gradient(180deg, #991b1b 0%, #b91c1c 50%, #7f1d1d 100%);
+  border: 2px solid #fbbf24;
+  border-radius: 14px;
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.55),
+    inset 0 0 18px rgba(253, 224, 71, 0.2);
+  font-family: 'Playfair Display', serif;
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #fef08a;
+  letter-spacing: 1px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.lixi-couplet::before,
+.lixi-couplet::after {
+  content: '✦';
+  color: #fde047;
+  font-size: 0.9rem;
+}
+
+.lixi-couplet-left {
+  left: 42px;
+}
+
+.lixi-couplet-right {
+  right: 42px;
+}
+
+@media (max-width: 1120px) {
+  .lixi-couplet {
+    display: none;
+  }
+}
+
+/* Festive Stage Card Frame & Blossoms */
+.lixi-stage {
+  border: 2px solid rgba(253, 224, 71, 0.62);
+  background:
+    radial-gradient(circle at 50% 45%, rgba(220, 38, 38, 0.28) 0%, transparent 64%),
+    linear-gradient(175deg, rgba(76, 12, 12, 0.9) 0%, rgba(36, 7, 5, 0.94) 100%);
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.65),
+    0 0 42px rgba(251, 191, 36, 0.14),
+    inset 0 0 42px rgba(251, 191, 36, 0.14);
+}
+
+/* Viewport-Corner Đào & Mai Branches (never overlap inputs!) */
+.lixi-branch {
+  position: fixed;
+  top: -8px;
+  width: 280px;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.96;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.5));
+}
+
+.lixi-branch-dao {
+  left: -8px;
+  transform-origin: top left;
+  animation: lixiBranchSway 5.5s ease-in-out infinite;
+}
+
+.lixi-branch-mai {
+  right: -8px;
+  transform-origin: top right;
+  animation: lixiBranchSway 6.2s ease-in-out infinite reverse;
+}
+
+.lixi-branch-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+@media (max-width: 1120px) {
+  .lixi-branch {
+    width: 190px;
+    opacity: 0.85;
+  }
+}
+
+@media (max-width: 640px) {
+  .lixi-branch {
+    width: 120px;
+    opacity: 0.7;
+  }
+}
+
+@keyframes lixiBranchSway {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(2deg); }
+}
+
+.lixi-spring-banner {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 18px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(153, 27, 27, 0.92), rgba(180, 83, 9, 0.92), rgba(153, 27, 27, 0.92));
+  border: 1.5px solid rgba(253, 224, 71, 0.72);
+  color: #fef08a;
+  font-family: 'Playfair Display', serif;
+  font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+}
+
+.lixi-kid-row,
+.lixi-meter-box,
+.lixi-controls-row,
+.lixi-hint {
+  position: relative;
+  z-index: 2;
+}
+
+/* Dragon & Phoenix Imperial Crest Behind Bamboo Cylinder */
+.lixi-cylinder-zone {
+  width: 100%;
+  max-width: 540px;
+  height: 290px;
+  z-index: 2;
+}
+
+.lixi-dragon-phoenix {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.lixi-dragon-phoenix-img {
+  width: 100%;
+  max-width: 520px;
+  height: auto;
+  max-height: 290px;
+  object-fit: contain;
+  opacity: 0.98;
+  filter: drop-shadow(0 0 18px rgba(251, 191, 36, 0.38));
+  animation: lixiCrestFloat 4.4s ease-in-out infinite;
+}
+
+@keyframes lixiCrestFloat {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-4px) scale(1.02); }
+}
+
+.lixi-cylinder-wrap {
+  z-index: 3;
+}
+
+/* Ornate Envelope Result Card */
+.lixi-envelope-card::before {
+  content: '🐉  🌸  🌼  🦅';
+  display: block;
+  font-size: 0.95rem;
+  letter-spacing: 6px;
+  margin-bottom: 6px;
+  opacity: 0.92;
+}
+
+.lixi-envelope-card {
+  max-height: 92dvh;
+  overflow-y: auto;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(253, 224, 71, 0.22) 0%, transparent 55%),
+    linear-gradient(170deg, #dc2626 0%, #991b1b 55%, #7f1d1d 100%);
+}
+
+/* ============================================================
+   RESPONSIVE: TABLET & PHONE (PORTRAIT + LANDSCAPE)
+   ============================================================ */
+@media (max-width: 1024px) {
+  .lixi-shell.lixi-shell-play {
+    max-width: 660px;
+    padding: 16px 14px;
+  }
+}
+
+@media (max-width: 768px) {
+  .lixi-header {
+    padding: 10px 12px;
+    gap: 10px;
+  }
+
+  .lixi-header-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .lixi-pill-btn {
+    padding: 7px 10px;
+    font-size: 0.78rem;
+  }
+
+  .lixi-cylinder-zone {
+    max-width: 100%;
+    height: 240px;
+  }
+
+  .lixi-dragon-phoenix-img {
+    max-height: 235px;
+  }
+
+  .lixi-cylinder-wrap {
+    --cyl-scale: 0.9;
+  }
+}
+
+@media (max-width: 520px) {
+  .lixi-shell {
+    padding: 10px 10px 22px;
+    gap: 10px;
+  }
+
+  .lixi-shell.lixi-shell-play {
+    padding: 10px 10px 16px;
+    gap: 10px;
+  }
+
+  .lixi-header {
+    border-radius: 15px;
+    padding: 9px 10px;
+    gap: 8px;
+  }
+
+  .lixi-brand-icon {
+    width: 34px;
+    height: 34px;
+    font-size: 18px;
+    border-radius: 10px;
+  }
+
+  .lixi-brand h1 {
+    font-size: 1rem;
+  }
+
+  .lixi-brand p {
+    font-size: 0.7rem;
+  }
+
+  .lixi-header-actions {
+    gap: 6px;
+    justify-content: flex-start;
+  }
+
+  .lixi-pill-btn {
+    padding: 6px 9px;
+    font-size: 0.74rem;
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .lixi-lock-btn {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 auto;
+  }
+
+  .lixi-shell.lixi-shell-play .lixi-stage {
+    padding: 14px 12px 14px;
+    gap: 10px;
+    border-radius: 18px;
+  }
+
+  .lixi-spring-banner {
+    font-size: 0.76rem;
+    padding: 5px 12px;
+    gap: 5px;
+  }
+
+  .lixi-input {
+    padding: 9px 11px;
+    font-size: 0.86rem;
+  }
+
+  .lixi-cylinder-zone {
+    height: 202px;
+    margin: 0;
+  }
+
+  .lixi-dragon-phoenix-img {
+    max-height: 195px;
+  }
+
+  .lixi-cylinder-wrap {
+    --cyl-scale: 0.78;
+  }
+
+  .lixi-aura {
+    width: 165px;
+    height: 165px;
+  }
+
+  .lixi-primary-btn {
+    padding: 12px 14px;
+    font-size: 0.92rem;
+    min-height: 46px;
+  }
+
+  .lixi-hint {
+    font-size: 0.73rem;
+  }
+
+  /* Admin responsive adjustments */
+  .lixi-card {
+    padding: 14px 12px;
+    border-radius: 18px;
+  }
+
+  .lixi-denom-row {
+    grid-template-columns: auto 1fr auto;
+    gap: 6px;
+  }
+
+  .lixi-denom-row > span.lixi-denom-sub {
+    display: none;
+  }
+
+  .lixi-pin-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .lixi-pin-input-sm {
+    flex: 1;
+    width: auto;
+  }
+
+  .lixi-add-row {
+    flex-direction: column;
+  }
+
+  .lixi-amount-value {
+    font-size: 1.9rem;
+  }
+}
+
+@media (max-height: 700px) and (max-width: 640px) {
+  .lixi-cylinder-zone {
+    height: 178px;
+  }
+
+  .lixi-dragon-phoenix-img {
+    max-height: 175px;
+  }
+
+  .lixi-cylinder-wrap {
+    --cyl-scale: 0.7;
+  }
+}
+
+/* Multi-fund Auth Tabs & Admin Share Bar */
+.lixi-auth-tabs {
+  display: flex;
+  gap: 6px;
+  background: rgba(20, 5, 4, 0.72);
+  padding: 4px;
+  border-radius: 12px;
+  border: 1px solid rgba(251, 191, 36, 0.28);
+  margin-bottom: 12px;
+}
+
+.lixi-auth-tab {
+  flex: 1;
+  border: none;
+  border-radius: 9px;
+  padding: 8px 10px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  background: transparent;
+  color: #fde68a;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.lixi-auth-tab.active {
+  background: linear-gradient(135deg, #d97706, #b45309);
+  color: #fffbeb;
+}
+
+.lixi-auth-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lixi-share-bar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.lixi-share-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.lixi-share-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: #fde68a;
+}
+
+.lixi-share-code {
+  font-size: 0.78rem;
+  color: #fcd34d;
+  opacity: 0.9;
+}
+
+.lixi-share-link-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 240px;
+  max-width: 520px;
+}

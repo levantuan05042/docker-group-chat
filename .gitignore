@@ -16,3 +16,4 @@ target/
 # Environment & OS
 .DS_Store
 Thumbs.db
+server/lixi-state.json

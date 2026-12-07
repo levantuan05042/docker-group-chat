@@ -504,6 +504,12 @@ export class AvatarManager {
     }
   }
 
+  updateMerit(id, merit) {
+    const av = this.avatars.get(id);
+    if (!av || typeof merit !== 'number') return;
+    av.merit = merit;
+  }
+
   updateAvatarProfile(id, { name, robeColor }) {
     const av = this.avatars.get(id);
     if (!av) return;
