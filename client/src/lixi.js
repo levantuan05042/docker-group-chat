@@ -287,9 +287,6 @@ class LixiApp {
           <p class="lixi-hint" id="lixi-play-hint">
             Mẹo: Nhấn hoặc giữ nút <b>Giữ Hoặc Nhấn Để Lắc</b> để tăng độ tụ lộc, <b>thả tay</b> để ống quẻ lắc &amp; rút lì xì (hoặc lắc điện thoại / kéo ống quẻ).
           </p>
-          <div style="margin-top:2px;">
-            <button id="lixi-btn-open-admin" class="lixi-mini-btn" style="opacity:0.72;border-color:rgba(251,191,36,0.22);">🔐 Chủ quỹ: Mở / Tạo quỹ riêng</button>
-          </div>
         </section>
 
         <!-- SCREEN 2: Admin View (/lixi/admin) - Isolated per fund -->
@@ -493,15 +490,13 @@ class LixiApp {
 
     if (targetAdmin) {
       if (!this.adminToken) {
-        this.showPlayShellOnly();
-        this.openPinModal('login');
+        this.showAdminGateOnly();
         return;
       }
       const res = await this.apiFetch('/api/lixi/admin/state');
       if (!res.ok || !res.data) {
         this.clearAdminSession();
-        this.showPlayShellOnly();
-        this.openPinModal('login');
+        this.showAdminGateOnly();
         return;
       }
       this.adminState = res.data;
@@ -510,6 +505,7 @@ class LixiApp {
       sessionStorage.setItem(ADMIN_FUND_KEY, this.adminFundId);
       this.connectAdminSocket();
     } else {
+      this.els.pinModal.classList.add('hidden');
       this.disconnectAdminSocket();
       await this.refreshPlayStatus();
     }
@@ -543,16 +539,17 @@ class LixiApp {
     }
   }
 
-  showPlayShellOnly() {
-    this.view = 'play';
-    this.els.shell.classList.add('lixi-shell-play');
-    this.els.headerPlay.classList.remove('lixi-view-hidden');
-    this.els.playView.classList.remove('lixi-view-hidden');
+  showAdminGateOnly() {
+    this.view = 'admin';
+    this.els.shell.classList.remove('lixi-shell-play');
+    this.els.headerPlay.classList.add('lixi-view-hidden');
+    this.els.playView.classList.add('lixi-view-hidden');
     this.els.headerAdmin.classList.add('lixi-view-hidden');
     this.els.adminView.classList.add('lixi-view-hidden');
-    this.els.coupletLeft?.classList.remove('lixi-view-hidden');
-    this.els.coupletRight?.classList.remove('lixi-view-hidden');
-    this.refreshPlayStatus();
+    this.els.coupletLeft?.classList.add('lixi-view-hidden');
+    this.els.coupletRight?.classList.add('lixi-view-hidden');
+    document.title = 'Đăng Nhập Chủ Quỹ Lì Xì • Chùa Vừa Làm Vừa Tu';
+    this.openPinModal('login');
   }
 
   setAuthTab(tab) {
@@ -659,13 +656,15 @@ class LixiApp {
       this.applyView(route.view, false);
     });
 
-    this.els.btnOpenAdmin.addEventListener('click', () => {
-      if (this.adminToken) {
-        this.applyView('admin', true);
-      } else {
-        this.openPinModal('login');
-      }
-    });
+    if (this.els.btnOpenAdmin) {
+      this.els.btnOpenAdmin.addEventListener('click', () => {
+        if (this.adminToken) {
+          this.applyView('admin', true);
+        } else {
+          this.openPinModal('login');
+        }
+      });
+    }
 
     this.els.tabLogin.addEventListener('click', () => this.setAuthTab('login'));
     this.els.tabCreate.addEventListener('click', () => this.setAuthTab('create'));
@@ -744,10 +743,7 @@ class LixiApp {
 
     this.els.pinCancel.addEventListener('click', () => {
       this.els.pinModal.classList.add('hidden');
-      if (window.location.pathname.includes('/admin')) {
-        const backUrl = this.playFundId === DEFAULT_FUND_ID ? '/lixi' : `/lixi?quy=${encodeURIComponent(this.playFundId)}`;
-        window.history.replaceState({ lixiView: 'play', fundId: this.playFundId }, '', backUrl);
-      }
+      this.applyView('play', true);
     });
 
     this.els.btnCopyLink.addEventListener('click', async () => {
