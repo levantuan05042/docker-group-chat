@@ -1,4 +1,4 @@
-import{l as I}from"./index--yxPuNdh.js";const w=(d="福")=>`
+import{l as I}from"./index-CxjWvZZI.js";const w=(d="福")=>`
 <svg viewBox="0 0 100 175" class="lixi-lantern-svg" aria-hidden="true">
   <defs>
     <radialGradient id="lanternGlow-${d}" cx="50%" cy="44%" r="55%">
@@ -107,7 +107,6 @@ import{l as I}from"./index--yxPuNdh.js";const w=(d="福")=>`
             </div>
           </div>
           <div class="lixi-header-actions">
-            <button id="lixi-btn-switch-fund" class="lixi-pill-btn" title="Nhập mã quỹ khác để lắc">🔄 Đổi Quỹ</button>
             <button id="lixi-btn-motion" class="lixi-pill-btn" title="Bật cảm biến lắc điện thoại">📱 Lắc Máy: Chờ</button>
             <button id="lixi-btn-sound" class="lixi-pill-btn active" title="Bật/Tắt âm thanh">🔊 Âm Thanh</button>
             <button id="lixi-btn-open-admin" class="lixi-lock-btn" title="Chủ quỹ đăng nhập chỉnh quỹ">🔒</button>
