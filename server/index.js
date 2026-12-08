@@ -147,11 +147,26 @@ app.delete('/api/lixi/admin/history', requireLixiAdmin, (req, res) => {
   res.json(updated);
 });
 
-// Fallback to index.html for SPA
+// Fallback to index.html for SPA (with route-specific <title> so QR scanners/Zalo preview the right title!)
 app.get('*', (req, res, next) => {
   if (req.path.startsWith('/socket.io')) return next();
   const indexPath = path.join(clientDistPath, 'index.html');
   if (fs.existsSync(indexPath)) {
+    const p = req.path.replace(/\/+$/, '');
+    if (p === '/giangsinh' || p === '/noel' || p === '/giangsinh/qr') {
+      const html = fs.readFileSync(indexPath, 'utf8').replace(
+        /<title>[\s\S]*?<\/title>/i,
+        '<title>🎄 Giáng Sinh An Lành • Lời Chúc Noel</title>'
+      );
+      return res.type('html').send(html);
+    }
+    if (p === '/lixi' || p.startsWith('/lixi/')) {
+      const html = fs.readFileSync(indexPath, 'utf8').replace(
+        /<title>[\s\S]*?<\/title>/i,
+        '<title>🧧 Lắc Quẻ Lì Xì Đầu Xuân</title>'
+      );
+      return res.type('html').send(html);
+    }
     res.sendFile(indexPath);
   } else {
     res.send('Chùa Online 3D Backend is running. Building frontend assets...');
