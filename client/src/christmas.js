@@ -246,7 +246,7 @@ export function initChristmasApp(mode = 'wish') {
     : 'Lời Chúc Giáng Sinh An Lành • Chùa Vừa Làm Vừa Tu';
 
   const wish = getRandomChristmasWish();
-  const targetUrl = `${window.location.origin}/giangsinh`;
+  const targetUrl = `${window.location.origin}/giangsinh?v=2`;
 
   const lightsMarkup = Array.from({ length: 18 }, (_, i) =>
     `<span class="xmas-bulb xmas-bulb-${i % 4}" style="animation-delay:${(i * 0.18).toFixed(2)}s"></span>`
