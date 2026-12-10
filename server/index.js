@@ -154,17 +154,27 @@ app.get('*', (req, res, next) => {
   if (fs.existsSync(indexPath)) {
     const p = req.path.replace(/\/+$/, '');
     if (p === '/giangsinh' || p === '/noel' || p === '/giangsinh/qr') {
-      const html = fs.readFileSync(indexPath, 'utf8').replace(
-        /<title>[\s\S]*?<\/title>/i,
-        '<title>🎄 Giáng Sinh An Lành • Lời Chúc Noel</title>'
-      );
+      const html = fs.readFileSync(indexPath, 'utf8')
+        .replace(
+          /<title>[\s\S]*?<\/title>/i,
+          '<title>🎄 Giáng Sinh An Lành • Lời Chúc Noel</title>'
+        )
+        .replace(
+          '<html lang="vi">',
+          '<html lang="vi" class="route-cover route-cover-xmas">'
+        );
       return res.type('html').send(html);
     }
     if (p === '/lixi' || p.startsWith('/lixi/')) {
-      const html = fs.readFileSync(indexPath, 'utf8').replace(
-        /<title>[\s\S]*?<\/title>/i,
-        '<title>🧧 Lắc Quẻ Lì Xì Đầu Xuân</title>'
-      );
+      const html = fs.readFileSync(indexPath, 'utf8')
+        .replace(
+          /<title>[\s\S]*?<\/title>/i,
+          '<title>🧧 Lắc Quẻ Lì Xì Đầu Xuân</title>'
+        )
+        .replace(
+          '<html lang="vi">',
+          '<html lang="vi" class="route-cover route-cover-lixi">'
+        );
       return res.type('html').send(html);
     }
     res.sendFile(indexPath);

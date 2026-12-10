@@ -771,30 +771,12 @@ class ChuaOnlineApp {
   }
 }
 
-window.addEventListener('DOMContentLoaded', () => {
-  const normalizedPath = window.location.pathname.replace(/\/+$/, '') || '/';
-  if (normalizedPath === '/giangsinh' || normalizedPath === '/noel' || normalizedPath === '/giangsinh/qr') {
-    const mode = normalizedPath === '/giangsinh/qr' ? 'qr' : 'wish';
-    import('./christmas.js').then(({ initChristmasApp }) => initChristmasApp(mode));
-    return;
-  }
-  if (normalizedPath === '/lixi' || normalizedPath.startsWith('/lixi/')) {
-    const parts = normalizedPath.split('/').filter(Boolean);
-    let view = 'play';
-    let pathFundId = '';
-    if (parts.length === 2 && parts[1] === 'admin') {
-      view = 'admin';
-    } else if (parts.length === 2) {
-      pathFundId = parts[1];
-    } else if (parts.length >= 3 && parts[2] === 'admin') {
-      view = 'admin';
-      pathFundId = parts[1];
-    }
-    const queryFundId = new URLSearchParams(window.location.search).get('quy') || '';
-    const hasExplicitFund = Boolean(queryFundId || pathFundId);
-    const fundId = (queryFundId || pathFundId || 'mac-dinh').trim().toLowerCase();
-    import('./lixi.js').then(({ initLixiApp }) => initLixiApp({ view, fundId, hasExplicitFund }));
-    return;
-  }
+function startTemple() {
   new ChuaOnlineApp();
-});
+}
+
+if (document.readyState === 'loading') {
+  window.addEventListener('DOMContentLoaded', startTemple);
+} else {
+  startTemple();
+}
