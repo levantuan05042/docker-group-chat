@@ -8,51 +8,63 @@ class ChristmasMusicPlayer {
     this.playing = false;
     this.timer = null;
     this.step = 0;
-    // "We Wish You a Merry Christmas" + "Jingle Bells" warm music-box medley
+    // Jingle Bells chorus, music-box. Eighth = 0.22s.
+    const e = 0.22;
+    const q = 0.44;
+    const h = 0.88;
     this.melody = [
-      // We Wish You a Merry Christmas
-      { f: 392.00, b: 0.34, c: 261.63 }, // G4
-      { f: 523.25, b: 0.34, c: 261.63 }, // C5
-      { f: 523.25, b: 0.17 },            // C5
-      { f: 587.33, b: 0.17 },            // D5
-      { f: 523.25, b: 0.17 },            // C5
-      { f: 493.88, b: 0.17 },            // B4
-      { f: 440.00, b: 0.34, c: 220.00 }, // A4
-      { f: 440.00, b: 0.34 },            // A4
-      { f: 440.00, b: 0.34, c: 174.61 }, // A4
-      { f: 587.33, b: 0.34 },            // D5
-      { f: 587.33, b: 0.17 },            // D5
-      { f: 659.25, b: 0.17 },            // E5
-      { f: 587.33, b: 0.17 },            // D5
-      { f: 523.25, b: 0.17 },            // C5
-      { f: 493.88, b: 0.34, c: 196.00 }, // B4
-      { f: 392.00, b: 0.34 },            // G4
-      { f: 392.00, b: 0.34, c: 196.00 }, // G4
-      { f: 659.25, b: 0.34 },            // E5
-      { f: 659.25, b: 0.17 },            // E5
-      { f: 698.46, b: 0.17 },            // F5
-      { f: 659.25, b: 0.17 },            // E5
-      { f: 587.33, b: 0.17 },            // D5
-      { f: 523.25, b: 0.34, c: 261.63 }, // C5
-      { f: 440.00, b: 0.34 },            // A4
-      { f: 392.00, b: 0.17 },            // G4
-      { f: 392.00, b: 0.17 },            // G4
-      { f: 440.00, b: 0.34, c: 174.61 }, // A4
-      { f: 587.33, b: 0.34, c: 196.00 }, // D5
-      { f: 493.88, b: 0.34 },            // B4
-      { f: 523.25, b: 0.68, c: 261.63 }, // C5
-      // Jingle Bells chorus
-      { f: 659.25, b: 0.24, c: 261.63 }, // E5
-      { f: 659.25, b: 0.24 },            // E5
-      { f: 659.25, b: 0.48 },            // E5
-      { f: 659.25, b: 0.24, c: 261.63 }, // E5
-      { f: 659.25, b: 0.24 },            // E5
-      { f: 659.25, b: 0.48 },            // E5
-      { f: 659.25, b: 0.24, c: 261.63 }, // E5
-      { f: 783.99, b: 0.24 },            // G5
-      { f: 523.25, b: 0.32 },            // C5
-      { f: 587.33, b: 0.16 },            // D5
-      { f: 659.25, b: 0.72, c: 261.63 }  // E5
+      // Jingle bells, jingle bells, jingle all the way
+      { f: 659.25, b: e, c: 261.63 }, // E5
+      { f: 659.25, b: e },
+      { f: 659.25, b: q },
+      { f: 659.25, b: e, c: 261.63 },
+      { f: 659.25, b: e },
+      { f: 659.25, b: q },
+      { f: 659.25, b: e, c: 261.63 },
+      { f: 783.99, b: e },            // G5
+      { f: 523.25, b: e },            // C5
+      { f: 587.33, b: e },            // D5
+      { f: 659.25, b: h, c: 261.63 }, // E5
+      // Oh what fun it is to ride in a one-horse open sleigh
+      { f: 698.46, b: e, c: 174.61 }, // F5
+      { f: 698.46, b: e },
+      { f: 698.46, b: e },
+      { f: 698.46, b: e },
+      { f: 698.46, b: e, c: 174.61 },
+      { f: 659.25, b: e },
+      { f: 659.25, b: e },
+      { f: 659.25, b: e },
+      { f: 659.25, b: e, c: 196.00 },
+      { f: 587.33, b: e },            // D5
+      { f: 587.33, b: e },
+      { f: 659.25, b: e },
+      { f: 587.33, b: h, c: 196.00 },
+      // Jingle bells, jingle bells, jingle all the way
+      { f: 659.25, b: e, c: 261.63 },
+      { f: 659.25, b: e },
+      { f: 659.25, b: q },
+      { f: 659.25, b: e, c: 261.63 },
+      { f: 659.25, b: e },
+      { f: 659.25, b: q },
+      { f: 659.25, b: e, c: 261.63 },
+      { f: 783.99, b: e },
+      { f: 523.25, b: e },
+      { f: 587.33, b: e },
+      { f: 659.25, b: h, c: 261.63 },
+      // Oh what fun it is to ride in a one-horse open sleigh
+      { f: 698.46, b: e, c: 174.61 },
+      { f: 698.46, b: e },
+      { f: 698.46, b: e },
+      { f: 698.46, b: e },
+      { f: 698.46, b: e, c: 174.61 },
+      { f: 659.25, b: e },
+      { f: 659.25, b: e },
+      { f: 659.25, b: e },
+      { f: 783.99, b: e, c: 261.63 }, // G5
+      { f: 783.99, b: e },
+      { f: 698.46, b: e },
+      { f: 587.33, b: e },
+      { f: 523.25, b: h, c: 261.63 }  // C5
     ];
   }
 
@@ -149,10 +161,14 @@ function startSnowfall(canvas) {
       if (f.x < -10) f.x = canvas.width + 10;
       if (f.x > canvas.width + 10) f.x = -10;
 
+      ctx.save();
+      ctx.shadowColor = 'rgba(4, 70, 34, 0.28)';
+      ctx.shadowBlur = 6;
       ctx.beginPath();
       ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
       ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
       ctx.fill();
+      ctx.restore();
     }
     requestAnimationFrame(tick);
   };
@@ -164,29 +180,36 @@ function downloadWishImage(wish) {
   canvas.width = 900;
   canvas.height = 1040;
   const ctx = canvas.getContext('2d');
+  const logoImg = new Image();
+  logoImg.src = '/giangsinh/agribank-logo.png';
 
-  // Festive dark pine-green & crimson gradient background
   const grad = ctx.createLinearGradient(0, 0, 900, 1040);
-  grad.addColorStop(0, '#072418');
-  grad.addColorStop(0.55, '#0d3624');
-  grad.addColorStop(1, '#2a0c0e');
+  grad.addColorStop(0, '#e9f8ef');
+  grad.addColorStop(0.42, '#fffdf8');
+  grad.addColorStop(1, '#fff4e4');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 900, 1040);
 
-  // Gold border frame
-  ctx.strokeStyle = '#fbbf24';
-  ctx.lineWidth = 6;
-  ctx.strokeRect(24, 24, 852, 992);
+  ctx.strokeStyle = '#00843d';
+  ctx.lineWidth = 10;
+  ctx.strokeRect(28, 28, 844, 984);
+  ctx.strokeStyle = '#e8b931';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(46, 46, 808, 948);
 
   const finalize = () => {
-    // Badge
-    ctx.fillStyle = '#fef08a';
-    ctx.font = 'bold 26px "Be Vietnam Pro", sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(`🎄 Lời chúc #${wish.number}  •  ${wish.category} ✨`, 450, 510);
+    if (logoImg && logoImg.complete && logoImg.naturalWidth) {
+      const lh = 42;
+      const lw = lh * (logoImg.naturalWidth / logoImg.naturalHeight);
+      ctx.drawImage(logoImg, 450 - lw / 2, 448, lw, lh);
+    }
 
-    // Wrapped wish text
-    ctx.fillStyle = '#fef9c3';
+    ctx.fillStyle = '#b42318';
+    ctx.font = 'bold 24px "Be Vietnam Pro", sans-serif';
+    ctx.fillText(`Lời chúc #${wish.number}  •  ${wish.category}`, 450, 518);
+
+    ctx.fillStyle = '#14532d';
     ctx.font = 'bold 34px "Playfair Display", Georgia, serif';
     const words = wish.text.split(' ');
     const lines = [];
@@ -208,14 +231,26 @@ function downloadWishImage(wish) {
       y += 50;
     }
 
-    ctx.fillStyle = '#bbf7d0';
-    ctx.font = '600 22px "Be Vietnam Pro", sans-serif';
-    ctx.fillText('Merry Christmas & Happy New Year ❄️', 450, 960);
+    ctx.fillStyle = '#0d5c32';
+    ctx.font = '700 22px "Be Vietnam Pro", sans-serif';
+    ctx.fillText('Agribank chúc mừng Giáng Sinh', 450, 940);
+    ctx.fillStyle = '#b42318';
+    ctx.font = '600 20px "Be Vietnam Pro", sans-serif';
+    ctx.fillText('Merry Christmas & Happy New Year', 450, 976);
 
     const a = document.createElement('a');
     a.download = `loi-chuc-giang-sinh-${wish.number}.png`;
     a.href = canvas.toDataURL('image/png');
     a.click();
+  };
+
+  const finalizeWhenReady = () => {
+    if (!logoImg.complete) {
+      logoImg.onload = finalize;
+      logoImg.onerror = finalize;
+      return;
+    }
+    finalize();
   };
 
   const img = new Image();
@@ -225,9 +260,9 @@ function downloadWishImage(wish) {
     const dw = img.width * ratio;
     const dh = img.height * ratio;
     ctx.drawImage(img, (900 - dw) / 2, 70, dw, dh);
-    finalize();
+    finalizeWhenReady();
   };
-  img.onerror = finalize;
+  img.onerror = finalizeWhenReady;
   img.src = '/giangsinh/santa-tree-reindeer.png';
 }
 
@@ -242,8 +277,8 @@ export function initChristmasApp(mode = 'wish') {
 
   const isQrMode = mode === 'qr';
   document.title = isQrMode
-    ? 'In Mã QR Lời Chúc Giáng Sinh • Chùa Vừa Làm Vừa Tu'
-    : 'Lời Chúc Giáng Sinh An Lành • Chùa Vừa Làm Vừa Tu';
+    ? 'In Mã QR Giáng Sinh • Agribank'
+    : 'Giáng Sinh An Lành • Agribank';
 
   const wish = getRandomChristmasWish();
   const targetUrl = `${window.location.origin}/giangsinh?v=2`;
@@ -263,13 +298,21 @@ export function initChristmasApp(mode = 'wish') {
         <img src="/giangsinh/santa-sleigh.png" class="xmas-sleigh-img" alt="" />
       </div>
     </div>
+    <div class="xmas-hoppers" aria-hidden="true">
+      <span class="xmas-hop" style="left:3%;top:16%">🎁</span>
+      <span class="xmas-hop" style="left:7%;bottom:12%;animation-delay:.35s">🔔</span>
+      <span class="xmas-hop" style="right:4%;top:20%;animation-delay:.7s">⭐</span>
+      <span class="xmas-hop" style="right:6%;bottom:14%;animation-delay:1.05s">⛄</span>
+      <span class="xmas-hop xmas-hop-sm" style="left:18%;top:8%;animation-delay:.15s">🎀</span>
+      <span class="xmas-hop xmas-hop-sm" style="right:16%;bottom:8%;animation-delay:.85s">🍬</span>
+    </div>
     <div class="xmas-shell">
       <header class="xmas-header">
         <div class="xmas-brand">
-          <div class="xmas-brand-icon">🎄</div>
+          <img src="/giangsinh/agribank-logo.png" class="xmas-logo" alt="Agribank" />
           <div>
             <h1>${isQrMode ? 'In Mã QR Giáng Sinh' : 'Giáng Sinh An Lành'}</h1>
-            <p>Kho Vô Vàn Lời Chúc Noel Ngẫu Nhiên</p>
+            <p>Chúc mừng mùa an lành và thịnh vượng</p>
           </div>
         </div>
         <div class="xmas-actions">
@@ -284,8 +327,9 @@ export function initChristmasApp(mode = 'wish') {
         <section class="xmas-card">
           <div class="xmas-qr-poster" id="xmas-qr-poster">
             <img src="/giangsinh/santa-tree-reindeer.png" class="xmas-poster-art" alt="Ông già Noel, Cây thông và Tuần lộc" />
-            <h2>🎄 MERRY CHRISTMAS 🎅</h2>
-            <p>Quét mã QR để nhận lời chúc Giáng Sinh an lành</p>
+            <img src="/giangsinh/agribank-logo.png" class="xmas-logo xmas-logo-qr" alt="Agribank" />
+            <h2>Merry Christmas</h2>
+            <p>Quét mã để nhận lời chúc Giáng Sinh an lành</p>
             <canvas id="xmas-qr-canvas" class="xmas-qr-canvas"></canvas>
             <p>✨ Vô vàn lời chúc dành riêng cho bạn ✨</p>
           </div>
@@ -297,7 +341,7 @@ export function initChristmasApp(mode = 'wish') {
         </section>
       ` : `
         <section class="xmas-card">
-          <div class="xmas-ribbon">❄️ Merry Christmas • Giáng Sinh An Lành ❄️</div>
+          <div class="xmas-ribbon">Agribank chúc mừng Giáng Sinh</div>
           <div class="xmas-hero-wrap">
             <img src="/giangsinh/santa-tree-reindeer.png" class="xmas-hero-art" alt="Ông già Noel, Cây thông và Tuần lộc" />
             <div class="xmas-tree-sparkles" aria-hidden="true">
@@ -321,7 +365,7 @@ export function initChristmasApp(mode = 'wish') {
           </div>
         </section>
       `}
-      <footer class="xmas-footer">✨ Nhóm Văn hóa số - Phòng Chiến Lược ✨</footer>
+      <footer class="xmas-footer">Agribank · Nhóm Văn hóa số · Phòng Chiến Lược</footer>
     </div>
   `;
 
