@@ -98,20 +98,36 @@ class ChristmasMusicPlayer {
     overtone.stop(now + dur * 1.2);
   }
 
-  start() {
+  ensureContext() {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
+    if (!AudioCtx) return null;
     if (!this.ctx) this.ctx = new AudioCtx();
-    if (this.ctx.state === 'suspended') {
-      this.ctx.resume().catch(() => {});
+    return this.ctx;
+  }
+
+  async start() {
+    const ctx = this.ensureContext();
+    if (!ctx) return false;
+    if (ctx.state === 'suspended') {
+      try {
+        await ctx.resume();
+      } catch {
+        return false;
+      }
     }
-    if (this.playing) return;
+    if (ctx.state !== 'running') return false;
+    if (this.playing) return true;
     this.playing = true;
     this.scheduleNext();
+    return true;
   }
 
   scheduleNext() {
     if (!this.playing) return;
+    if (!this.ctx || this.ctx.state !== 'running') {
+      this.playing = false;
+      return;
+    }
     const note = this.melody[this.step % this.melody.length];
     this.playNote(note.f, note.b, 0.13);
     if (note.c) this.playNote(note.c, note.b * 1.8, 0.06);
@@ -318,7 +334,7 @@ export function initChristmasApp(mode = 'wish') {
         <div class="xmas-actions">
           ${isQrMode
             ? ''
-            : '<button id="xmas-btn-chime" class="xmas-pill">🔊 Nhạc: Bật</button><button id="xmas-btn-save-wish" class="xmas-pill">📸 Lưu Lời Chúc</button>'
+            : '<button id="xmas-btn-chime" class="xmas-pill">🔊 Nhạc: Chạm để nghe</button><button id="xmas-btn-save-wish" class="xmas-pill">📸 Lưu Lời Chúc</button>'
           }
         </div>
       </header>
@@ -394,19 +410,52 @@ export function initChristmasApp(mode = 'wish') {
     const player = new ChristmasMusicPlayer();
     const chimeBtn = document.getElementById('xmas-btn-chime');
 
-    player.start();
-    const unlockOnce = () => {
-      if (musicEnabled) player.start();
-      window.removeEventListener('pointerdown', unlockOnce);
+    const syncMusicLabel = (running) => {
+      if (!chimeBtn) return;
+      if (!musicEnabled) chimeBtn.textContent = '🔇 Nhạc: Tắt';
+      else chimeBtn.textContent = running ? '🔊 Nhạc: Bật' : '🔊 Nhạc: Chạm để nghe';
     };
-    window.addEventListener('pointerdown', unlockOnce, { once: true });
+
+    const tryStart = () => {
+      if (!musicEnabled) return Promise.resolve(false);
+      return player.start().then((ok) => {
+        syncMusicLabel(!!ok);
+        if (ok) removeUnlock();
+        return ok;
+      });
+    };
+
+    const unlock = (event) => {
+      if (chimeBtn && (event.target === chimeBtn || chimeBtn.contains(event.target))) return;
+      tryStart();
+    };
+    const unlockEvents = ['pointerdown', 'touchstart', 'keydown'];
+    const removeUnlock = () => {
+      unlockEvents.forEach((ev) => window.removeEventListener(ev, unlock, true));
+    };
+    unlockEvents.forEach((ev) => window.addEventListener(ev, unlock, true));
+
+    tryStart();
+    let autoplayTries = 0;
+    const autoplayRetry = setInterval(() => {
+      autoplayTries += 1;
+      if (!musicEnabled || player.ctx?.state === 'running' || autoplayTries > 6) {
+        clearInterval(autoplayRetry);
+        return;
+      }
+      tryStart();
+    }, 600);
 
     chimeBtn?.addEventListener('click', (e) => {
       e.stopPropagation();
-      musicEnabled = !musicEnabled;
-      chimeBtn.textContent = musicEnabled ? '🔊 Nhạc: Bật' : '🔇 Nhạc: Tắt';
-      if (musicEnabled) player.start();
-      else player.stop();
+      if (musicEnabled && player.playing) {
+        musicEnabled = false;
+        player.stop();
+        syncMusicLabel(false);
+        return;
+      }
+      musicEnabled = true;
+      tryStart();
     });
 
     document.getElementById('xmas-btn-save-wish')?.addEventListener('click', () => downloadWishImage(currentWish));
@@ -424,7 +473,7 @@ export function initChristmasApp(mode = 'wish') {
         void textEl.offsetWidth;
         textEl.style.animation = '';
       }
-      if (musicEnabled) player.start();
+      if (musicEnabled) tryStart();
     });
   }
 }
