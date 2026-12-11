@@ -303,12 +303,31 @@ export function initChristmasApp(mode = 'wish') {
     `<span class="xmas-bulb xmas-bulb-${i % 4}" style="animation-delay:${(i * 0.18).toFixed(2)}s"></span>`
   ).join('');
 
+  const dancingIcons = [
+    { icon: '🎄', left: '4%', top: '18%', delay: '0s' },
+    { icon: '🎁', left: '8%', top: '42%', delay: '0.3s' },
+    { icon: '🔔', left: '5%', top: '66%', delay: '0.6s' },
+    { icon: '⛄', left: '9%', top: '84%', delay: '0.9s' },
+    { icon: '⭐', left: '14%', top: '28%', delay: '1.1s' },
+    { icon: '🧦', left: '13%', top: '56%', delay: '0.45s' },
+    { icon: '🎅', left: '92%', top: '20%', delay: '0.2s' },
+    { icon: '🦌', left: '88%', top: '44%', delay: '0.55s' },
+    { icon: '🎀', left: '93%', top: '68%', delay: '0.85s' },
+    { icon: '🕯️', left: '86%', top: '82%', delay: '1.2s' },
+    { icon: '❄️', left: '84%', top: '30%', delay: '0.7s' },
+    { icon: '🍪', left: '85%', top: '58%', delay: '1.0s' }
+  ];
+  const dancingMarkup = dancingIcons
+    .map(d => `<span class="xmas-dance-icon" style="left:${d.left};top:${d.top};animation-delay:${d.delay}">${d.icon}</span>`)
+    .join('');
+
   const root = document.createElement('div');
   root.id = 'xmas-root';
   root.className = 'xmas-page';
   root.innerHTML = `
     <canvas class="xmas-snow-canvas" id="xmas-snow"></canvas>
     <div class="xmas-fairy-lights" aria-hidden="true">${lightsMarkup}</div>
+    <div class="xmas-dancing-layer" aria-hidden="true">${dancingMarkup}</div>
     <div class="xmas-sleigh-track" aria-hidden="true">
       <div class="xmas-sleigh">
         <img src="/giangsinh/santa-sleigh.png" class="xmas-sleigh-img" alt="" />
