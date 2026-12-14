@@ -147,6 +147,61 @@ app.delete('/api/lixi/admin/history', requireLixiAdmin, (req, res) => {
   res.json(updated);
 });
 
+app.post('/api/tts', async (req, res) => {
+  try {
+    const { text, voice = 'vi-VN-HoaiMyNeural', rate = 0, pitch = 0 } = req.body || {};
+    const cleanText = String(text || '').trim();
+    if (!cleanText) return res.status(400).json({ error: 'Vui lòng nhập nội dung cần đọc.' });
+    if (cleanText.length > 3000) return res.status(400).json({ error: 'Nội dung tối đa 3000 ký tự mỗi lần.' });
+
+    const { execFile } = await import('node:child_process');
+    const os = await import('node:os');
+    const tmpFile = path.join(os.tmpdir(), `tts-${Date.now()}-${Math.random().toString(36).slice(2)}.mp3`);
+    const args = ['-m', 'edge_tts', '--voice', voice, '--text', cleanText, '--write-media', tmpFile];
+    if (Number(rate)) args.push(`--rate=${Number(rate) > 0 ? '+' : ''}${Number(rate)}%`);
+    if (Number(pitch)) args.push(`--pitch=${Number(pitch) > 0 ? '+' : ''}${Number(pitch)}Hz`);
+
+    let finalBuffer = null;
+    try {
+      await new Promise((resolve, reject) => {
+        execFile('python', args, { timeout: 25000 }, (err) => (err ? reject(err) : resolve()));
+      });
+      finalBuffer = fs.readFileSync(tmpFile);
+    } catch (edgeErr) {
+      console.warn('edge_tts failed, falling back to Google TTS:', edgeErr.message);
+      const lang = voice.startsWith('en-') ? 'en' : voice.startsWith('ja-') ? 'ja' : voice.startsWith('ko-') ? 'ko' : 'vi';
+      const chunks = [];
+      let remaining = cleanText;
+      while (remaining.length > 0) {
+        if (remaining.length <= 180) { chunks.push(remaining); break; }
+        let cut = remaining.lastIndexOf('.', 180);
+        if (cut < 60) cut = remaining.lastIndexOf(',', 180);
+        if (cut < 60) cut = remaining.lastIndexOf(' ', 180);
+        if (cut < 30) cut = 180;
+        chunks.push(remaining.slice(0, cut + 1).trim());
+        remaining = remaining.slice(cut + 1).trim();
+      }
+      const buffers = [];
+      for (const chunk of chunks) {
+        const url = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(chunk)}&tl=${lang}&client=tw-ob`;
+        const resp = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' } });
+        if (!resp.ok) throw new Error(`TTS upstream error: ${resp.status}`);
+        buffers.push(Buffer.from(await resp.arrayBuffer()));
+      }
+      finalBuffer = Buffer.concat(buffers);
+    } finally {
+      fs.unlink(tmpFile, () => {});
+    }
+
+    res.setHeader('Content-Type', 'audio/mpeg');
+    res.setHeader('Content-Length', finalBuffer.length);
+    res.send(finalBuffer);
+  } catch (err) {
+    console.error('TTS error:', err);
+    if (!res.headersSent) res.status(500).json({ error: err.message || 'Lỗi server TTS.' });
+  }
+});
+
 // Fallback to index.html for SPA (with route-specific <title> so QR scanners/Zalo preview the right title!)
 app.get('*', (req, res, next) => {
   if (req.path.startsWith('/socket.io')) return next();
@@ -175,6 +230,13 @@ app.get('*', (req, res, next) => {
           '<html lang="vi">',
           '<html lang="vi" class="route-cover route-cover-lixi">'
         );
+      return res.type('html').send(html);
+    }
+    if (p === '/longtieng') {
+      const html = fs.readFileSync(indexPath, 'utf8').replace(
+        /<title>[\s\S]*?<\/title>/i,
+        '<title>🎙️ Lồng Tiếng AI • Giọng Đọc Tự Nhiên</title>'
+      );
       return res.type('html').send(html);
     }
     if (p === '/tuchua') {

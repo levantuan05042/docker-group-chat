@@ -21,6 +21,13 @@ const PORTAL_APPS = [
     title: 'Chùa Vừa Làm Vừa Tu 3D',
     desc: 'Không gian thiền định 3D, gõ mõ, thỉnh chuông, xin xăm, phóng sinh và chơi cờ tướng.',
     cta: 'Mở /tuchua →'
+  },
+  {
+    href: '/longtieng',
+    icon: '🎙️',
+    title: 'Lồng Tiếng AI',
+    desc: 'Chuyển văn bản thành giọng đọc AI tự nhiên (Tiếng Việt, Anh, Nhật, Hàn) và tải file MP3.',
+    cta: 'Mở /longtieng →'
   }
 ];
 

@@ -25,6 +25,8 @@ if (
   const hasExplicitFund = Boolean(queryFundId || pathFundId);
   const fundId = (queryFundId || pathFundId || 'mac-dinh').trim().toLowerCase();
   import('./lixi.js').then(({ initLixiApp }) => initLixiApp({ view, fundId, hasExplicitFund }));
+} else if (path === '/longtieng') {
+  import('./longtieng.js').then(({ initLongTiengApp }) => initLongTiengApp());
 } else if (path === '/tuchua') {
   import('./main.js');
 } else {
