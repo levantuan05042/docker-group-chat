@@ -27,6 +27,8 @@ if (
   import('./lixi.js').then(({ initLixiApp }) => initLixiApp({ view, fundId, hasExplicitFund }));
 } else if (path === '/longtieng') {
   import('./longtieng.js').then(({ initLongTiengApp }) => initLongTiengApp());
+} else if (path === '/admin') {
+  import('./admin.js').then(({ initAdminApp }) => initAdminApp());
 } else if (path === '/tuchua') {
   import('./main.js');
 } else {

@@ -31,7 +31,7 @@ const PORTAL_APPS = [
   }
 ];
 
-export function initPortalApp() {
+export async function initPortalApp() {
   document.documentElement.classList.add('portal-active');
   document.body.classList.add('portal-active');
   document.title = 'Nhóm Văn hóa số • Phòng Chiến Lược';
@@ -41,7 +41,21 @@ export function initPortalApp() {
     if (el) el.style.display = 'none';
   });
 
-  const cardsMarkup = PORTAL_APPS.map(app => `
+  let routeStatus = { lixi: true, giangsinh: true, tuchua: true, longtieng: true };
+  try {
+    const resp = await fetch('/api/portal/routes');
+    if (resp.ok) {
+      const data = await resp.json();
+      if (data?.routes) routeStatus = { ...routeStatus, ...data.routes };
+    }
+  } catch {}
+
+  const visibleApps = PORTAL_APPS.filter(app => {
+    const key = app.href.replace('/', '');
+    return routeStatus[key] !== false;
+  });
+
+  const cardsMarkup = visibleApps.map(app => `
     <a href="${app.href}" class="portal-card">
       <div class="portal-card-icon">${app.icon}</div>
       <h2>${app.title}</h2>

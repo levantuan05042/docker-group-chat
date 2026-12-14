@@ -147,8 +147,66 @@ app.delete('/api/lixi/admin/history', requireLixiAdmin, (req, res) => {
   res.json(updated);
 });
 
+const PORTAL_ADMIN_USER = process.env.PORTAL_ADMIN_USER || 'admin';
+const PORTAL_ADMIN_PASS = process.env.PORTAL_ADMIN_PASS || 'admin2468';
+const portalAdminTokens = new Set();
+const portalConfigPath = path.join(__dirname, 'data', 'portal-routes.json');
+const DEFAULT_PORTAL_ROUTES = { lixi: true, giangsinh: true, tuchua: true, longtieng: true };
+
+function readPortalRoutes() {
+  try {
+    if (fs.existsSync(portalConfigPath)) {
+      return { ...DEFAULT_PORTAL_ROUTES, ...JSON.parse(fs.readFileSync(portalConfigPath, 'utf8')) };
+    }
+  } catch {}
+  return { ...DEFAULT_PORTAL_ROUTES };
+}
+
+function writePortalRoutes(routes) {
+  fs.mkdirSync(path.dirname(portalConfigPath), { recursive: true });
+  fs.writeFileSync(portalConfigPath, JSON.stringify(routes, null, 2), 'utf8');
+}
+
+function requirePortalAdmin(req, res, next) {
+  const auth = req.headers.authorization || '';
+  const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
+  if (!token || !portalAdminTokens.has(token)) {
+    return res.status(401).json({ error: 'Chưa đăng nhập Admin.' });
+  }
+  next();
+}
+
 app.get('/api/status', (req, res) => {
   res.json({ ok: true, status: 'up', timestamp: Date.now() });
+});
+
+app.get('/api/portal/routes', (req, res) => {
+  res.json({ routes: readPortalRoutes() });
+});
+
+app.post('/api/portal/admin/login', async (req, res) => {
+  const { username, password } = req.body || {};
+  if (username === PORTAL_ADMIN_USER && password === PORTAL_ADMIN_PASS) {
+    const { randomBytes } = await import('node:crypto');
+    const token = randomBytes(24).toString('hex');
+    portalAdminTokens.add(token);
+    return res.json({ token, routes: readPortalRoutes() });
+  }
+  res.status(401).json({ error: 'Sai tên đăng nhập hoặc mật khẩu.' });
+});
+
+app.get('/api/portal/admin/routes', requirePortalAdmin, (req, res) => {
+  res.json({ routes: readPortalRoutes() });
+});
+
+app.post('/api/portal/admin/routes', requirePortalAdmin, (req, res) => {
+  const incoming = req.body?.routes || {};
+  const next = { ...readPortalRoutes() };
+  for (const key of Object.keys(DEFAULT_PORTAL_ROUTES)) {
+    if (typeof incoming[key] === 'boolean') next[key] = incoming[key];
+  }
+  writePortalRoutes(next);
+  res.json({ routes: next });
 });
 
 app.post('/api/tts', async (req, res) => {
@@ -212,6 +270,24 @@ app.get('*', (req, res, next) => {
   const indexPath = path.join(clientDistPath, 'index.html');
   if (fs.existsSync(indexPath)) {
     const p = req.path.replace(/\/+$/, '');
+    const routes = readPortalRoutes();
+    const disabledRoute =
+      ((p === '/lixi' || p.startsWith('/lixi/')) && !routes.lixi) ||
+      ((p === '/giangsinh' || p === '/giangxinh' || p === '/noel' || p === '/giangsinh/qr') && !routes.giangsinh) ||
+      (p === '/tuchua' && !routes.tuchua) ||
+      (p === '/longtieng' && !routes.longtieng);
+
+    if (disabledRoute) {
+      return res.status(403).type('html').send(`<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tạm đóng</title><style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0f172a;color:#f8fafc;font-family:system-ui,sans-serif;text-align:center;padding:20px}.box{background:#1e293b;border:1px solid rgba(148,163,184,.25);border-radius:16px;padding:28px;max-width:400px}a{display:inline-block;margin-top:16px;padding:10px 18px;background:#38bdf8;color:#0f172a;text-decoration:none;border-radius:10px;font-weight:700}</style></head><body><div class="box"><div style="font-size:2.4rem">🔒</div><h2>Chương trình tạm đóng</h2><p style="color:#cbd5e1;font-size:.92rem">Liên kết này hiện đang được quản trị viên tạm khóa.</p><a href="/">🏠 Về Trang Chủ</a></div></body></html>`);
+    }
+
+    if (p === '/admin') {
+      const html = fs.readFileSync(indexPath, 'utf8').replace(
+        /<title>[\s\S]*?<\/title>/i,
+        '<title>⚙️ Quản Trị Hệ Thống • Văn Hóa Số</title>'
+      );
+      return res.type('html').send(html);
+    }
     if (p === '/giangsinh' || p === '/giangxinh' || p === '/noel' || p === '/giangsinh/qr' || p === '/giangxinh/qr') {
       const html = fs.readFileSync(indexPath, 'utf8')
         .replace(
