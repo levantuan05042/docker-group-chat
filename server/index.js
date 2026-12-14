@@ -147,6 +147,10 @@ app.delete('/api/lixi/admin/history', requireLixiAdmin, (req, res) => {
   res.json(updated);
 });
 
+app.get('/api/status', (req, res) => {
+  res.json({ ok: true, status: 'up', timestamp: Date.now() });
+});
+
 app.post('/api/tts', async (req, res) => {
   try {
     const { text, voice = 'vi-VN-HoaiMyNeural', rate = 0, pitch = 0 } = req.body || {};
