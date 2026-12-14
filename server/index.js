@@ -153,7 +153,7 @@ app.get('*', (req, res, next) => {
   const indexPath = path.join(clientDistPath, 'index.html');
   if (fs.existsSync(indexPath)) {
     const p = req.path.replace(/\/+$/, '');
-    if (p === '/giangsinh' || p === '/noel' || p === '/giangsinh/qr') {
+    if (p === '/giangsinh' || p === '/giangxinh' || p === '/noel' || p === '/giangsinh/qr' || p === '/giangxinh/qr') {
       const html = fs.readFileSync(indexPath, 'utf8')
         .replace(
           /<title>[\s\S]*?<\/title>/i,
@@ -175,6 +175,13 @@ app.get('*', (req, res, next) => {
           '<html lang="vi">',
           '<html lang="vi" class="route-cover route-cover-lixi">'
         );
+      return res.type('html').send(html);
+    }
+    if (p === '/tuchua') {
+      const html = fs.readFileSync(indexPath, 'utf8').replace(
+        /<title>[\s\S]*?<\/title>/i,
+        '<title>🪷 Chùa Vừa Làm Vừa Tu 3D • Làm Việc Chánh Niệm</title>'
+      );
       return res.type('html').send(html);
     }
     res.sendFile(indexPath);
