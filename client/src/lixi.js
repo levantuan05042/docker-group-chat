@@ -287,6 +287,21 @@ class LixiApp {
             <button id="lixi-btn-shake" class="lixi-primary-btn">🎋 Giữ Hoặc Nhấn Để Lắc</button>
           </div>
 
+          <div class="lixi-mode-tabs" id="lixi-mode-tabs">
+            <button class="lixi-mode-tab active" data-mode="shake">🎋 Lắc Ống Quẻ</button>
+            <button class="lixi-mode-tab" data-mode="pick">🧧 Chọn Bao Lì Xì</button>
+          </div>
+
+          <div class="lixi-pick-grid lixi-view-hidden" id="lixi-pick-grid">
+            ${['Lộc Phát', 'An Khang', 'Thịnh Vượng', 'Vạn Sự', 'Tài Lộc', 'Như Ý'].map((label, i) => `
+              <button class="lixi-env-card" data-env="${i}">
+                <div class="lixi-env-flap"></div>
+                <div class="lixi-env-seal">福</div>
+                <div class="lixi-env-label">${label}</div>
+              </button>
+            `).join('')}
+          </div>
+
           <p class="lixi-hint" id="lixi-play-hint">
             Mẹo: Nhấn hoặc giữ nút <b>Giữ Hoặc Nhấn Để Lắc</b> để tăng độ tụ lộc, <b>thả tay</b> để ống quẻ lắc &amp; rút lì xì (hoặc lắc điện thoại / kéo ống quẻ).
           </p>
@@ -859,6 +874,38 @@ class LixiApp {
     this.els.btnShake.addEventListener('pointerdown', startCharge);
     window.addEventListener('pointerup', releaseToShake);
     window.addEventListener('pointercancel', releaseToShake);
+
+    // Mode switcher: Lắc Ống Quẻ vs Chọn Bao Lì Xì
+    const modeTabs = document.querySelectorAll('#lixi-mode-tabs .lixi-mode-tab');
+    const pickGrid = document.getElementById('lixi-pick-grid');
+    const meterBox = document.querySelector('.lixi-meter-box');
+    const controlsRow = document.querySelector('.lixi-controls-row');
+    modeTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const mode = tab.dataset.mode;
+        modeTabs.forEach(t => t.classList.toggle('active', t === tab));
+        if (mode === 'pick') {
+          this.els.zone?.classList.add('lixi-view-hidden');
+          meterBox?.classList.add('lixi-view-hidden');
+          controlsRow?.classList.add('lixi-view-hidden');
+          pickGrid?.classList.remove('lixi-view-hidden');
+          if (this.els.playHint) this.els.playHint.innerHTML = 'Mẹo: Chạm vào <b>1 bao lì xì</b> bất kỳ bên trên để mở lộc đầu xuân!';
+        } else {
+          this.els.zone?.classList.remove('lixi-view-hidden');
+          meterBox?.classList.remove('lixi-view-hidden');
+          controlsRow?.classList.remove('lixi-view-hidden');
+          pickGrid?.classList.add('lixi-view-hidden');
+          if (this.els.playHint) this.els.playHint.innerHTML = 'Mẹo: Nhấn hoặc giữ nút <b>Giữ Hoặc Nhấn Để Lắc</b> để tăng độ tụ lộc, <b>thả tay</b> để ống quẻ lắc &amp; rút lì xì (hoặc lắc điện thoại / kéo ống quẻ).';
+        }
+      });
+    });
+
+    document.querySelectorAll('#lixi-pick-grid .lixi-env-card').forEach((card) => {
+      card.addEventListener('click', () => {
+        if (this.isRevealing || this.autoShakeRaf || !this.fundExists) return;
+        this.releaseAndShake(100);
+      });
+    });
 
     // Drag/shake directly on the bamboo cylinder
     this.els.zone.addEventListener('pointerdown', (e) => {

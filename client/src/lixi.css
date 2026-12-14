@@ -1393,3 +1393,90 @@ body.lixi-active {
   min-width: 240px;
   max-width: 520px;
 }
+
+.lixi-mode-tabs {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 6px;
+}
+
+.lixi-mode-tab {
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  background: rgba(69, 10, 10, 0.65);
+  color: #fde68a;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.lixi-mode-tab.active {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: #2a0705;
+  border-color: #fde047;
+}
+
+.lixi-pick-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  max-width: 460px;
+  margin: 10px auto 4px;
+}
+
+@media (max-width: 480px) {
+  .lixi-pick-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.lixi-env-card {
+  position: relative;
+  background: linear-gradient(160deg, #dc2626 0%, #991b1b 100%);
+  border: 2px solid #fbbf24;
+  border-radius: 14px;
+  padding: 22px 10px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  color: #fef3c7;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+  overflow: hidden;
+}
+
+.lixi-env-card:hover:not(:disabled) {
+  transform: translateY(-4px) scale(1.02);
+  box-shadow: 0 12px 24px rgba(251, 191, 36, 0.3);
+}
+
+.lixi-env-card:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.lixi-env-seal {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background: radial-gradient(circle, #fde047, #d97706);
+  color: #450a0a;
+  font-weight: 900;
+  font-size: 1.15rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #fef3c7;
+}
+
+.lixi-env-label {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #fde047;
+}
