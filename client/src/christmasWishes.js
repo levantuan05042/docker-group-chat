@@ -1,47 +1,47 @@
-// 1,000 Lời Chúc Giáng Sinh Độc Đáo & Ấm Áp (20 × 10 × 5 = 1,000 lời chúc riêng biệt)
+// 1,000 Lời Chúc Giáng Sinh Ban Ngân Hàng Số • Agribank (20 × 10 × 5 = 1,000 lời chúc)
 
 const OPENERS = [
-  { cat: 'An Lành', text: 'Chúc bạn một mùa Giáng Sinh an lành,' },
-  { cat: 'Hạnh Phúc', text: 'Giáng Sinh về, chúc bạn thật nhiều niềm vui,' },
-  { cat: 'Ấm Áp', text: 'Giữa tiết trời se lạnh mùa Noel, chúc bạn luôn ấm áp,' },
-  { cat: 'May Mắn', text: 'Chúc bạn đón đêm Giáng Sinh rực rỡ ánh đèn,' },
-  { cat: 'Bình An', text: 'Nguyện chúc cho bạn và gia đình một mùa Noel bình yên,' },
-  { cat: 'Tươi Vui', text: 'Merry Christmas! Chúc bạn mỗi ngày đều rạng rỡ,' },
-  { cat: 'Chánh Niệm', text: 'Mùa đông này, chúc tâm bạn luôn tĩnh lặng và nhẹ nhàng,' },
-  { cat: 'Thành Công', text: 'Chúc bạn một mùa Giáng Sinh tràn đầy năng lượng tích cực,' },
-  { cat: 'Yêu Thương', text: 'Gửi đến bạn ngàn lời chúc Giáng Sinh ngọt ngào nhất,' },
-  { cat: 'Rạng Rỡ', text: 'Chúc tiếng chuông Giáng Sinh mang đến cho bạn thật nhiều phép màu,' },
-  { cat: 'Sum Vầy', text: 'Chúc bạn có một đêm Noel thật đầm ấm bên người thương,' },
-  { cat: 'Tài Lộc', text: 'Chúc bạn Giáng Sinh vui vẻ, cuối năm rủng rỉnh lộc may,' },
-  { cat: 'Sức Khỏe', text: 'Chúc bạn luôn dồi dào sức khỏe trong mùa Giáng Sinh này,' },
-  { cat: 'Hy Vọng', text: 'Dưới ánh sao Giáng Sinh, chúc mọi ước mơ của bạn sớm thành hiện thực,' },
-  { cat: 'Hoan Hỷ', text: 'Chúc bạn luôn giữ được nụ cười tươi tắn suốt mùa lễ hội,' },
-  { cat: 'Vững Vàng', text: 'Chúc bạn khép lại một năm thật trọn vẹn và tự hào,' },
-  { cat: 'Ngọt Ngào', text: 'Chúc bạn nhận được thật nhiều quà xinh và lời chúc dễ thương,' },
-  { cat: 'Thảnh Thơi', text: 'Chúc bạn tạm gác lại mọi deadline âu lo đêm Noel,' },
-  { cat: 'Tỏa Sáng', text: 'Chúc bạn luôn tỏa sáng theo cách riêng của mình trong mùa đông này,' },
-  { cat: 'Cát Tường', text: 'Chúc bạn một mùa Giáng Sinh vạn sự hanh thông,' }
+  { cat: 'Chuyển Đổi Số', text: 'Giáng Sinh an lành! Chúc thành viên Ban Ngân hàng số' },
+  { cat: 'Bứt Phá', text: 'Mùa Noel rực rỡ, chúc đại gia đình Ban Ngân hàng số' },
+  { cat: 'Vận Hành Mượt', text: 'Đêm Giáng Sinh ấm áp, chúc bạn và đội ngũ Ngân hàng số' },
+  { cat: 'Tiên Phong', text: 'Merry Christmas! Chúc người chiến sĩ chuyển đổi số Agribank' },
+  { cat: 'Sáng Tạo', text: 'Giữa không khí Noel tưng bừng, chúc bạn tại Ban Ngân hàng số' },
+  { cat: 'Trải Nghiệm Số', text: 'Chúc bạn một mùa Giáng Sinh tràn đầy cảm hứng công nghệ,' },
+  { cat: 'An Toàn Hệ Thống', text: 'Noel bình an! Chúc mọi hệ thống số của chúng ta luôn vững vàng,' },
+  { cat: 'KPI Vượt Chuẩn', text: 'Chúc bạn khép lại một năm chuyển đổi số đầy tự hào,' },
+  { cat: 'Đoàn Kết', text: 'Gửi tới đồng nghiệp thân thương của Ban Ngân hàng số lời chúc ấm áp,' },
+  { cat: 'Tỏa Sáng', text: 'Dưới ánh đèn Giáng Sinh, chúc mỗi sáng kiến số của bạn' },
+  { cat: 'Khách Hàng Yêu', text: 'Chúc sản phẩm số của Ban Ngân hàng số ngày càng được khách hàng tin yêu,' },
+  { cat: 'Thảnh Thơi', text: 'Đêm Noel này, chúc bạn tạm gác lại mọi deadline triển khai dự án,' },
+  { cat: 'Tài Lộc', text: 'Giáng Sinh vui vẻ! Chúc bạn cuối năm thưởng lớn, lộc về đầy túi,' },
+  { cat: 'Sức Khỏe', text: 'Chúc các cán bộ, chuyên viên Ban Ngân hàng số luôn dồi dào sức khỏe,' },
+  { cat: 'Đổi Mới', text: 'Chúc tinh thần đổi mới sáng tạo của Ban Ngân hàng số luôn rực cháy,' },
+  { cat: 'Agribank Plus', text: 'Chúc hệ sinh thái số Agribank ngày càng vươn xa mạnh mẽ,' },
+  { cat: 'Hạnh Phúc', text: 'Chúc bạn và gia đình một mùa Giáng Sinh an khang, sum vầy,' },
+  { cat: 'Vững Vàng', text: 'Chúc bạn luôn giữ vững bản lĩnh, nhiệt huyết trên hành trình số hóa,' },
+  { cat: 'May Mắn', text: 'Chúc tiếng chuông Giáng Sinh mang đến thật nhiều may mắn cho bạn,' },
+  { cat: 'Cát Tường', text: 'Chúc mọi kế hoạch số hóa và mục tiêu năm mới của bạn' }
 ];
 
 const CORES = [
-  'trái tim luôn ngập tràn yêu thương và sự sẻ chia',
-  'mọi muộn phiền của năm cũ đều tan biến theo làn tuyết',
-  'công việc thuận lợi, học tập hanh thông và gặp nhiều quý nhân',
-  'luôn có những người bạn chân thành đồng hành trên mọi nẻo đường',
-  'sức khỏe dẻo dai, tinh thần sảng khoái và ngủ thật ngon mỗi tối',
-  'tìm thấy niềm vui nhỏ bé trong từng tách trà ấm và từng khoảnh khắc bình dị',
-  'túi luôn đầy ắp lộc may, lòng luôn an nhiên tự tại',
-  'mọi dự định ấp ủ đều nở hoa kết trái rực rỡ',
-  'gia đình hòa thuận, tiếng cười giòn tan vang khắp mái nhà',
-  'bước sang năm mới với thật nhiều cơ hội và trải nghiệm tuyệt vời'
+  'mọi hệ thống vận hành trơn tru 24/7, không một lỗi nhỏ đêm Noel',
+  'các dự án chuyển đổi số về đích đúng hẹn, bứt phá mọi chỉ tiêu KPI',
+  'mang đến trải nghiệm ngân hàng số mượt mà, tiện ích nhất cho hàng triệu khách hàng',
+  'luôn tràn đầy ý tưởng sáng tạo để đưa sản phẩm số Agribank dẫn đầu thị trường',
+  'đồng đội luôn gắn kết, phối hợp nhịp nhàng và hỗ trợ nhau hết mình',
+  'thanh toán không tiền mặt lan tỏa mạnh mẽ, giao dịch số tăng trưởng vượt bậc',
+  'tìm thấy niềm vui trong từng tính năng mới ra mắt và từng phản hồi tích cực',
+  'cân bằng hoàn hảo giữa công việc số hóa bận rộn và những phút giây bên gia đình',
+  'sức khỏe dẻo dai, tinh thần sảng khoái để chinh phục những đỉnh cao công nghệ mới',
+  'bước sang năm mới với thật nhiều đột phá, thành công rực rỡ cùng Ban Ngân hàng số'
 ];
 
 const CLOSERS = [
-  '— Giáng Sinh An Lành & Hạnh Phúc! 🎄',
-  '— Chúc bạn một đêm Noel thật đáng nhớ! 🎅',
-  '— Mong mọi điều tốt đẹp nhất sẽ gõ cửa nhà bạn! ✨',
-  '— An khang, bình an và luôn mỉm cười nhé! 🔔',
-  '— Merry Christmas & Happy New Year! ❄️'
+  '— Ban Ngân hàng số chúc mừng Giáng Sinh! 🎄',
+  '— Chúc mừng Giáng Sinh An Lành & Bứt Phá! 🚀',
+  '— Agribank · Ban Ngân hàng số luôn đồng hành cùng bạn! ✨',
+  '— Merry Christmas & Happy Digital New Year! ❄️',
+  '— Vững bước chuyển đổi số, rạng rỡ đón năm mới! 🔔'
 ];
 
 export const TOTAL_CHRISTMAS_WISHES = OPENERS.length * CORES.length * CLOSERS.length; // 1000
@@ -59,13 +59,11 @@ export function getChristmasWish(index) {
 
   return {
     number: String(safeIdx + 1).padStart(4, '0'),
-    total: TOTAL_CHRISTMAS_WISHES,
     category: opener.cat,
     text: `${opener.text} ${core} ${closer}`
   };
 }
 
 export function getRandomChristmasWish() {
-  const idx = Math.floor(Math.random() * TOTAL_CHRISTMAS_WISHES);
-  return getChristmasWish(idx);
+  return getChristmasWish(Math.floor(Math.random() * TOTAL_CHRISTMAS_WISHES));
 }
