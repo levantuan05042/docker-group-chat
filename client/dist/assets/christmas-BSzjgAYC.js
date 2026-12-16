@@ -27,7 +27,7 @@ Minimum version required to store current data is: `+p+`.
         <div class="xmas-brand">
           <div style="display:flex;flex-direction:column;align-items:center;gap:2px;">
             <img src="/giangsinh/agribank-logo.png" class="xmas-logo" alt="Agribank" style="height:18px;width:auto;object-fit:contain;" />
-            <span style="font-size:0.68rem;font-weight:800;color:#14532d;letter-spacing:0.2px;white-space:nowrap;">Ban Ngân hàng số</span>
+            <span style="font-size:0.68rem;font-weight:800;color:#ae1c3f;letter-spacing:0.2px;white-space:nowrap;">Ban Ngân hàng số</span>
           </div>
           <div>
             <h1>${t?"In Mã QR Giáng Sinh":"Giáng Sinh An Lành"}</h1>
