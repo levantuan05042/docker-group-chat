@@ -344,7 +344,10 @@ export function initChristmasApp(mode = 'wish') {
     <div class="xmas-shell">
       <header class="xmas-header">
         <div class="xmas-brand">
-          <img src="/giangsinh/agribank-logo.png" class="xmas-logo" alt="Agribank" />
+          <div style="display:flex;flex-direction:column;align-items:center;gap:2px;">
+            <img src="/giangsinh/agribank-logo.png" class="xmas-logo" alt="Agribank" style="height:18px;width:auto;object-fit:contain;" />
+            <span style="font-size:0.68rem;font-weight:800;color:#14532d;letter-spacing:0.2px;white-space:nowrap;">Ban Ngân hàng số</span>
+          </div>
           <div>
             <h1>${isQrMode ? 'In Mã QR Giáng Sinh' : 'Giáng Sinh An Lành'}</h1>
             <p>Chúc mừng mùa an lành và thịnh vượng</p>
@@ -393,6 +396,9 @@ export function initChristmasApp(mode = 'wish') {
           <div class="xmas-badge-row">
             <span class="xmas-badge" id="xmas-wish-num">Lời chúc #${wish.number}</span>
             <span class="xmas-badge green" id="xmas-wish-cat">✨ ${wish.category}</span>
+          </div>
+          <div style="margin:6px auto 4px;max-width:360px;">
+            <input id="xmas-to-input" type="text" placeholder="✏️ Nhập tên bạn / người nhận (tùy chọn)..." style="width:100%;padding:7px 12px;border-radius:999px;border:1px solid rgba(180,83,9,0.35);background:rgba(255,255,255,0.9);color:#14532d;font-size:0.84rem;text-align:center;box-sizing:border-box;outline:none;" />
           </div>
           <div class="xmas-wish-box" id="xmas-wish-text">${wish.text}</div>
           <div class="xmas-btn-row">
@@ -477,21 +483,41 @@ export function initChristmasApp(mode = 'wish') {
       tryStart();
     });
 
-    document.getElementById('xmas-btn-save-wish')?.addEventListener('click', () => downloadWishImage(currentWish));
-    document.getElementById('xmas-btn-next')?.addEventListener('click', () => {
-      const next = getRandomChristmasWish();
-      currentWish = next;
+    const toInput = document.getElementById('xmas-to-input');
+    const urlTo = new URLSearchParams(window.location.search).get('to') || '';
+    if (toInput && urlTo) toInput.value = urlTo;
+
+    const applyWishDisplay = (w) => {
       const numEl = document.getElementById('xmas-wish-num');
       const catEl = document.getElementById('xmas-wish-cat');
       const textEl = document.getElementById('xmas-wish-text');
-      if (numEl) numEl.textContent = `Lời chúc #${next.number}`;
-      if (catEl) catEl.textContent = `✨ ${next.category}`;
+      const recipient = (toInput?.value || '').trim();
+      if (numEl) numEl.textContent = `Lời chúc #${w.number}`;
+      if (catEl) catEl.textContent = `✨ ${w.category}`;
       if (textEl) {
-        textEl.textContent = next.text;
+        textEl.innerHTML = recipient
+          ? `<div style="font-size:0.88rem;color:#b91c1c;font-weight:800;margin-bottom:6px;">💌 Gửi ${recipient.replace(/</g, '&lt;')} thân mến,</div>${w.text}`
+          : w.text;
+      }
+    };
+    applyWishDisplay(currentWish);
+    toInput?.addEventListener('input', () => applyWishDisplay(currentWish));
+
+    document.getElementById('xmas-btn-save-wish')?.addEventListener('click', () => {
+      const recipient = (toInput?.value || '').trim();
+      const wishToSave = recipient ? { ...currentWish, text: `Gửi ${recipient} thân mến,\n${currentWish.text}` } : currentWish;
+      downloadWishImage(wishToSave);
+    });
+    document.getElementById('xmas-btn-next')?.addEventListener('click', () => {
+      const next = getRandomChristmasWish();
+      currentWish = next;
+      const textEl = document.getElementById('xmas-wish-text');
+      if (textEl) {
         textEl.style.animation = 'none';
         void textEl.offsetWidth;
         textEl.style.animation = '';
       }
+      applyWishDisplay(next);
       if (musicEnabled) tryStart();
     });
   }
