@@ -249,7 +249,7 @@ function downloadWishImage(wish) {
 
     ctx.fillStyle = '#0d5c32';
     ctx.font = '700 22px "Be Vietnam Pro", sans-serif';
-    ctx.fillText('Agribank chúc mừng Giáng Sinh', 450, 940);
+    ctx.fillText('Ban Ngân hàng số chúc mừng Giáng Sinh', 450, 940);
     ctx.fillStyle = '#b42318';
     ctx.font = '600 20px "Be Vietnam Pro", sans-serif';
     ctx.fillText('Merry Christmas & Happy New Year', 450, 976);
@@ -293,8 +293,8 @@ export function initChristmasApp(mode = 'wish') {
 
   const isQrMode = mode === 'qr';
   document.title = isQrMode
-    ? 'In Mã QR Giáng Sinh • Agribank'
-    : 'Giáng Sinh An Lành • Agribank';
+    ? 'In Mã QR Giáng Sinh • Ban Ngân hàng số'
+    : 'Giáng Sinh An Lành • Ban Ngân hàng số';
 
   const wish = getRandomChristmasWish();
   const targetUrl = `${window.location.origin}/giangsinh?v=2`;
@@ -376,7 +376,7 @@ export function initChristmasApp(mode = 'wish') {
         </section>
       ` : `
         <section class="xmas-card">
-          <div class="xmas-ribbon">Agribank chúc mừng Giáng Sinh</div>
+          <div class="xmas-ribbon">Ban Ngân hàng số chúc mừng Giáng Sinh</div>
           <div class="xmas-hero-wrap">
             <img src="/giangsinh/santa-tree-reindeer.png" class="xmas-hero-art" alt="Ông già Noel, Cây thông và Tuần lộc" />
             <div class="xmas-tree-sparkles" aria-hidden="true">
@@ -400,7 +400,7 @@ export function initChristmasApp(mode = 'wish') {
           </div>
         </section>
       `}
-      <footer class="xmas-footer">Agribank · Nhóm Văn hóa số · Phòng Chiến Lược</footer>
+      <footer class="xmas-footer">Agribank · Ban Ngân hàng số</footer>
     </div>
   `;
 
