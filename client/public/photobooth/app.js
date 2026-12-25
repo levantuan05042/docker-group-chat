@@ -140,6 +140,12 @@
     mirrored: true,
     facingMode: 'user',
     aiEnhance: true,
+    beauty: {
+      smooth: true,
+      blush: false,
+      lip: false,
+      freckles: false
+    },
     soundEnabled: true,
     ringLight: false,
     countdownSec: 3,
@@ -686,6 +692,69 @@
     targetCtx.restore();
   }
 
+  function drawBeautyMakeup(targetCtx, w, h, lms) {
+    if (!lms) return;
+    const { blush, lip, freckles } = state.beauty;
+    if (!blush && !lip && !freckles) return;
+
+    const leftCheek = mapRawLandmarkToViewport(lms[116]);
+    const rightCheek = mapRawLandmarkToViewport(lms[345]);
+    const leftEdge = mapRawLandmarkToViewport(lms[234]);
+    const rightEdge = mapRawLandmarkToViewport(lms[454]);
+    const faceW = Math.hypot(rightEdge.x - leftEdge.x, rightEdge.y - leftEdge.y) * w;
+    const nose = mapRawLandmarkToViewport(lms[1]);
+
+    targetCtx.save();
+    if (blush) {
+      targetCtx.globalCompositeOperation = 'soft-light';
+      const r = Math.max(12, faceW * 0.16);
+      [leftCheek, rightCheek].forEach((c) => {
+        const cx = c.x * w;
+        const cy = c.y * h + r * 0.12;
+        const g = targetCtx.createRadialGradient(cx, cy, 2, cx, cy, r);
+        g.addColorStop(0, 'rgba(255, 85, 125, 0.72)');
+        g.addColorStop(0.55, 'rgba(255, 120, 145, 0.35)');
+        g.addColorStop(1, 'rgba(255, 120, 145, 0)');
+        targetCtx.fillStyle = g;
+        targetCtx.beginPath();
+        targetCtx.arc(cx, cy, r, 0, Math.PI * 2);
+        targetCtx.fill();
+      });
+    }
+
+    if (freckles) {
+      targetCtx.globalCompositeOperation = 'multiply';
+      targetCtx.fillStyle = 'rgba(135, 75, 45, 0.42)';
+      const spread = faceW * 0.22;
+      const nx = nose.x * w;
+      const ny = nose.y * h - faceW * 0.04;
+      const dots = [
+        [-0.9, 0.1], [-0.7, -0.05], [-0.55, 0.14], [-0.4, 0.02], [-0.15, -0.08],
+        [0.15, -0.06], [0.4, 0.04], [0.58, 0.12], [0.72, -0.04], [0.88, 0.09]
+      ];
+      dots.forEach(([dx, dy], idx) => {
+        targetCtx.beginPath();
+        targetCtx.arc(nx + dx * spread, ny + dy * spread, 1.4 + (idx % 2) * 0.7, 0, Math.PI * 2);
+        targetCtx.fill();
+      });
+    }
+
+    if (lip) {
+      targetCtx.globalCompositeOperation = 'soft-light';
+      const outerLipIdx = [61, 185, 40, 39, 37, 0, 267, 269, 270, 409, 291, 375, 321, 405, 314, 17, 84, 181, 91, 146];
+      targetCtx.fillStyle = 'rgba(235, 55, 95, 0.55)';
+      targetCtx.beginPath();
+      outerLipIdx.forEach((id, i) => {
+        const pt = mapRawLandmarkToViewport(lms[id]);
+        if (i === 0) targetCtx.moveTo(pt.x * w, pt.y * h);
+        else targetCtx.lineTo(pt.x * w, pt.y * h);
+      });
+      targetCtx.closePath();
+      targetCtx.fill();
+    }
+    targetCtx.restore();
+  }
+
   function renderStickerOverlay() {
     const rect = viewportWrapper.getBoundingClientRect();
     const w = Math.max(1, Math.round(rect.width));
@@ -696,6 +765,10 @@
     }
     const octx = stickerOverlayCanvas.getContext('2d');
     octx.clearRect(0, 0, w, h);
+    if (state.arLandmarks) {
+      drawBeautyMakeup(octx, w, h, state.arLandmarks);
+    }
+
     if (state.sticker !== 'none') {
       const timeSec = performance.now() / 1000;
       const scaleFactor = w / 380;
@@ -788,11 +861,18 @@
   function startARLoop() {
     if (arRafId) cancelAnimationFrame(arRafId);
     const tick = () => {
-      if (state.sticker !== 'none' && state.arTracking && faceLandmarker && video.readyState >= 2) {
+      const needsFaceAR =
+        (state.sticker !== 'none' && state.arTracking) ||
+        state.beauty.blush ||
+        state.beauty.lip ||
+        state.beauty.freckles;
+
+      if (needsFaceAR && faceLandmarker && video.readyState >= 2) {
         try {
           const res = faceLandmarker.detectForVideo(video, performance.now());
           const lms = res?.faceLandmarks?.[0];
-          if (lms) {
+          state.arLandmarks = lms || null;
+          if (lms && state.sticker !== 'none' && state.arTracking) {
             const leftEye = mapRawLandmarkToViewport(lms[33]);
             const rightEye = mapRawLandmarkToViewport(lms[263]);
             const forehead = mapRawLandmarkToViewport(lms[10]);
@@ -850,7 +930,7 @@
           }
         } catch {}
       }
-      if (state.sticker !== 'none') {
+      if (needsFaceAR) {
         renderStickerOverlay();
         arRafId = requestAnimationFrame(tick);
       } else {
@@ -898,6 +978,10 @@
     }
     tctx.drawImage(sourceEl, sx, sy, sw, sh, 0, 0, w, h);
     tctx.restore();
+
+    if (state.arLandmarks) {
+      drawBeautyMakeup(tctx, w, h, state.arLandmarks);
+    }
 
     if (state.sticker !== 'none') {
       const scaleFactor = w / 380;
@@ -1910,6 +1994,22 @@
       state.shots = new Array(total).fill(null);
       renderShotsTray();
       renderComposite();
+    });
+  });
+
+  document.querySelectorAll('#beautyOptions .opt-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.beauty;
+      state.beauty[key] = !state.beauty[key];
+      btn.classList.toggle('active', state.beauty[key]);
+      if (key === 'smooth') {
+        state.aiEnhance = state.beauty.smooth;
+        applyVideoPreviewStyle();
+      } else if (state.beauty.blush || state.beauty.lip || state.beauty.freckles) {
+        initFaceLandmarker();
+        if (!arRafId) startARLoop();
+      }
+      renderStickerOverlay();
     });
   });
 
