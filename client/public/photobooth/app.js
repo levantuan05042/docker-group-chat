@@ -692,29 +692,33 @@
     targetCtx.restore();
   }
 
-  function drawBeautyMakeup(targetCtx, w, h, lms) {
+  function drawBeautyMakeup(targetCtx, w, h, lms, isComposite = false) {
     if (!lms) return;
     const { blush, lip, freckles } = state.beauty;
     if (!blush && !lip && !freckles) return;
 
-    const leftCheek = mapRawLandmarkToViewport(lms[116]);
-    const rightCheek = mapRawLandmarkToViewport(lms[345]);
+    // Apples of the cheeks (landmarks 50 & 280), NOT outer ears (116 & 345)
+    const leftCheek = mapRawLandmarkToViewport(lms[50]);
+    const rightCheek = mapRawLandmarkToViewport(lms[280]);
     const leftEdge = mapRawLandmarkToViewport(lms[234]);
     const rightEdge = mapRawLandmarkToViewport(lms[454]);
     const faceW = Math.hypot(rightEdge.x - leftEdge.x, rightEdge.y - leftEdge.y) * w;
-    const nose = mapRawLandmarkToViewport(lms[1]);
+    const noseBridge = mapRawLandmarkToViewport(lms[195]);
 
     targetCtx.save();
-    if (blush) {
+    if (isComposite) {
       targetCtx.globalCompositeOperation = 'soft-light';
-      const r = Math.max(12, faceW * 0.16);
+    }
+
+    if (blush) {
+      const r = Math.max(14, faceW * 0.17);
       [leftCheek, rightCheek].forEach((c) => {
         const cx = c.x * w;
-        const cy = c.y * h + r * 0.12;
+        const cy = c.y * h;
         const g = targetCtx.createRadialGradient(cx, cy, 2, cx, cy, r);
-        g.addColorStop(0, 'rgba(255, 85, 125, 0.72)');
-        g.addColorStop(0.55, 'rgba(255, 120, 145, 0.35)');
-        g.addColorStop(1, 'rgba(255, 120, 145, 0)');
+        g.addColorStop(0, 'rgba(255, 110, 130, 0.34)');
+        g.addColorStop(0.55, 'rgba(255, 130, 145, 0.14)');
+        g.addColorStop(1, 'rgba(255, 130, 145, 0)');
         targetCtx.fillStyle = g;
         targetCtx.beginPath();
         targetCtx.arc(cx, cy, r, 0, Math.PI * 2);
@@ -723,26 +727,31 @@
     }
 
     if (freckles) {
-      targetCtx.globalCompositeOperation = 'multiply';
-      targetCtx.fillStyle = 'rgba(135, 75, 45, 0.42)';
-      const spread = faceW * 0.22;
-      const nx = nose.x * w;
-      const ny = nose.y * h - faceW * 0.04;
+      targetCtx.save();
+      if (isComposite) targetCtx.globalCompositeOperation = 'multiply';
+      targetCtx.fillStyle = 'rgba(120, 68, 42, 0.22)';
+      const spread = faceW * 0.24;
+      const nx = noseBridge.x * w;
+      const ny = noseBridge.y * h + faceW * 0.04;
+      const dotR = Math.max(0.9, faceW * 0.0045);
       const dots = [
-        [-0.9, 0.1], [-0.7, -0.05], [-0.55, 0.14], [-0.4, 0.02], [-0.15, -0.08],
-        [0.15, -0.06], [0.4, 0.04], [0.58, 0.12], [0.72, -0.04], [0.88, 0.09]
+        [-0.85, 0.12], [-0.68, 0.02], [-0.52, 0.16], [-0.36, 0.06], [-0.14, -0.02],
+        [0.14, 0.0], [0.38, 0.07], [0.55, 0.14], [0.7, 0.01], [0.85, 0.11]
       ];
-      dots.forEach(([dx, dy], idx) => {
+      dots.forEach(([dx, dy]) => {
         targetCtx.beginPath();
-        targetCtx.arc(nx + dx * spread, ny + dy * spread, 1.4 + (idx % 2) * 0.7, 0, Math.PI * 2);
+        targetCtx.arc(nx + dx * spread, ny + dy * spread, dotR, 0, Math.PI * 2);
         targetCtx.fill();
       });
+      targetCtx.restore();
     }
 
     if (lip) {
-      targetCtx.globalCompositeOperation = 'soft-light';
+      targetCtx.save();
+      targetCtx.filter = `blur(${Math.max(2, Math.round(faceW * 0.012))}px)`;
       const outerLipIdx = [61, 185, 40, 39, 37, 0, 267, 269, 270, 409, 291, 375, 321, 405, 314, 17, 84, 181, 91, 146];
-      targetCtx.fillStyle = 'rgba(235, 55, 95, 0.55)';
+      const innerLipIdx = [78, 191, 80, 81, 82, 13, 312, 311, 310, 415, 308, 324, 318, 402, 317, 14, 87, 178, 88, 95];
+      targetCtx.fillStyle = 'rgba(215, 55, 85, 0.34)';
       targetCtx.beginPath();
       outerLipIdx.forEach((id, i) => {
         const pt = mapRawLandmarkToViewport(lms[id]);
@@ -750,7 +759,14 @@
         else targetCtx.lineTo(pt.x * w, pt.y * h);
       });
       targetCtx.closePath();
-      targetCtx.fill();
+      innerLipIdx.forEach((id, i) => {
+        const pt = mapRawLandmarkToViewport(lms[id]);
+        if (i === 0) targetCtx.moveTo(pt.x * w, pt.y * h);
+        else targetCtx.lineTo(pt.x * w, pt.y * h);
+      });
+      targetCtx.closePath();
+      targetCtx.fill('evenodd');
+      targetCtx.restore();
     }
     targetCtx.restore();
   }
@@ -980,7 +996,7 @@
     tctx.restore();
 
     if (state.arLandmarks) {
-      drawBeautyMakeup(tctx, w, h, state.arLandmarks);
+      drawBeautyMakeup(tctx, w, h, state.arLandmarks, true);
     }
 
     if (state.sticker !== 'none') {
