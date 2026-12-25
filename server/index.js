@@ -302,6 +302,11 @@ app.post('/api/photos', async (req, res) => {
   const proto = req.headers['x-forwarded-proto'] || req.protocol || 'https';
   const host = req.headers['x-forwarded-host'] || req.get('host');
   const shareUrl = `${proto}://${host}/photobooth/photo.html?id=${id}`;
+  const payload = JSON.stringify({ type: 'new-photo', id, shareUrl, createdAt: Date.now() });
+  pbWss.clients.forEach((client) => {
+    if (client.readyState === 1) client.send(payload);
+  });
+
   try {
     const qrDataUrl = await QRCode.toDataURL(shareUrl, {
       width: 280,

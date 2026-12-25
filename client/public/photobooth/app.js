@@ -295,11 +295,29 @@
     return new Promise((r) => setTimeout(r, ms));
   }
 
+  function broadcastBoothStatus(text) {
+    if (state.ws && state.ws.readyState === 1) {
+      state.ws.send(JSON.stringify({ type: 'booth-status', text }));
+    }
+  }
+
+  async function setTorch(enabled) {
+    try {
+      const track = state.stream?.getVideoTracks?.()[0];
+      if (!track || !track.getCapabilities) return;
+      const caps = track.getCapabilities();
+      if (caps.torch) {
+        await track.applyConstraints({ advanced: [{ torch: enabled }] });
+      }
+    } catch {}
+  }
+
   async function runCountdown(seconds) {
     if (seconds <= 0) return;
     countdownOverlay.classList.remove('hidden');
     for (let s = seconds; s >= 1; s--) {
       countdownOverlay.textContent = String(s);
+      broadcastBoothStatus(`⏳ Đếm ngược ${s}...`);
       playBeep(760, 0.08);
       await sleep(1000);
     }
@@ -308,7 +326,11 @@
 
   function triggerFlash() {
     flashOverlay.classList.add('active');
-    setTimeout(() => flashOverlay.classList.remove('active'), 160);
+    if (!state.ringLight) setTorch(true);
+    setTimeout(() => {
+      flashOverlay.classList.remove('active');
+      if (!state.ringLight) setTorch(false);
+    }, 220);
   }
 
   function getTargetDimensions(ratio) {
@@ -978,6 +1000,7 @@
 
     const finalDataUrl = resultCanvas.toDataURL('image/png');
     const fastUploadUrl = resultCanvas.toDataURL('image/jpeg', 0.92);
+    broadcastBoothStatus('📸 Đã chụp xong! Đang gửi ảnh...');
     openReviewModal(finalDataUrl, true, fastUploadUrl);
   }
 
@@ -2021,6 +2044,7 @@
     state.ringLight = !state.ringLight;
     document.body.classList.toggle('ring-light-on', state.ringLight);
     ringLightBtn.classList.toggle('active', state.ringLight);
+    setTorch(state.ringLight);
   });
 
   soundBtn?.addEventListener('click', () => {
@@ -2170,14 +2194,6 @@
     reviewDriveStatus.textContent = '';
     reviewModal.classList.remove('hidden');
 
-    // Auto-upload to Google Drive in parallel (don't wait for QR!)
-    const cfg = getDriveConfig();
-    if (autoDrive && cfg.autoUpload !== false && cfg.scriptUrl) {
-      uploadToGoogleDrive(currentUploadDataUrl);
-    } else if (cfg.folderUrl && !cfg.scriptUrl) {
-      reviewDriveStatus.textContent = 'Đã gắn link Drive (cần thêm Apps Script URL để tự động lưu).';
-    }
-
     // Generate QR for downloading to phone (use lightweight JPEG so it's instant)
     try {
       const controller = new AbortController();
@@ -2199,6 +2215,14 @@
       }
     } catch {
       reviewDirectLink.textContent = 'Lỗi tạo mã QR (hãy thử chụp lại)';
+    }
+
+    // Auto-upload to Google Drive if configured
+    const cfg = getDriveConfig();
+    if (autoDrive && cfg.autoUpload && cfg.scriptUrl) {
+      uploadToGoogleDrive(currentUploadDataUrl);
+    } else if (cfg.folderUrl && !cfg.scriptUrl) {
+      reviewDriveStatus.textContent = 'Đã gắn link Drive (cần thêm Apps Script URL để tự động lưu).';
     }
   }
 

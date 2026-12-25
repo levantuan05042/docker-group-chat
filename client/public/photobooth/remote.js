@@ -8,6 +8,9 @@
   const switchFacingBtn = document.getElementById('switchFacingBtn');
   const localPreview = document.getElementById('localPreview');
   const hintText = document.getElementById('hintText');
+  const latestPhotoBox = document.getElementById('latestPhotoBox');
+  const latestPhotoImg = document.getElementById('latestPhotoImg');
+  const latestPhotoDownload = document.getElementById('latestPhotoDownload');
 
   roomLabel.textContent = room || 'Không hợp lệ';
 
@@ -39,6 +42,18 @@
       if (msg.type === 'joined') {
         statusBadge.textContent = msg.hasHost ? 'Đã kết nối với Photobooth' : 'Đã vào phòng (chờ máy chủ)';
         statusBadge.classList.toggle('ok', msg.hasHost);
+      } else if (msg.type === 'booth-status' && msg.text) {
+        statusBadge.textContent = msg.text;
+      } else if (msg.type === 'new-photo' && msg.id) {
+        try {
+          const res = await fetch(`/api/photos/${encodeURIComponent(msg.id)}`);
+          if (res.ok) {
+            const data = await res.json();
+            latestPhotoImg.src = data.imageDataUrl;
+            latestPhotoDownload.href = data.imageDataUrl;
+            latestPhotoBox.style.display = 'block';
+          }
+        } catch {}
       } else if (msg.type === 'webrtc-answer' && pc) {
         await pc.setRemoteDescription(msg.answer);
       } else if (msg.type === 'webrtc-ice' && pc && msg.candidate) {

@@ -75,6 +75,11 @@
     <button id="streamCamBtn" class="btn btn-cam">📹 Dùng Camera ĐT này làm nguồn chụp</button>
     <button id="switchFacingBtn" class="btn btn-switch">🔄 Đổi Camera Trước / Sau</button>
     <p class="hint" id="hintText">Phòng: <strong id="roomLabel"></strong></p>
+    <div id="latestPhotoBox" style="display:none;margin-top:8px;border-top:1px solid #2a354f;padding-top:12px;">
+      <p class="hint" style="margin-bottom:8px;color:#34d399;font-weight:700;">✨ Ảnh mới nhất từ Photobooth:</p>
+      <img id="latestPhotoImg" style="width:100%;border-radius:10px;margin-bottom:8px;" alt="Latest Photo" />
+      <a id="latestPhotoDownload" class="btn btn-shutter" style="display:block;padding:10px;font-size:0.9rem;text-decoration:none;" download="photobooth.jpg">⬇ Lưu ảnh về điện thoại</a>
+    </div>
   </div>
   <script src="/photobooth/remote.js"></script>
 </body>
