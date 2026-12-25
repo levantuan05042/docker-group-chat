@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tải ảnh Photobooth - Văn Hóa Số</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #0b0f19;
+      color: #f3f4f6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+    }
+    .wrap {
+      background: #131a2a;
+      border: 1px solid #2a354f;
+      border-radius: 16px;
+      padding: 20px;
+      max-width: 480px;
+      width: 100%;
+    }
+    h1 { font-size: 1.15rem; margin-bottom: 14px; }
+    img {
+      max-width: 100%;
+      max-height: 68vh;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    }
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #6366f1, #ec4899);
+      color: #fff;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .err { color: #fca5a5; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>📸 Ảnh Photobooth của bạn</h1>
+    <p id="status" class="err"></p>
+    <img id="photoImg" style="display:none" alt="Photobooth Result" />
+    <a id="downloadLink" class="btn" style="display:none" download="vanhoaso-photobooth.png">⬇ Lưu ảnh về máy</a>
+  </div>
+  <script>
+    (async () => {
+      const id = new URLSearchParams(location.search).get('id');
+      const status = document.getElementById('status');
+      const photoImg = document.getElementById('photoImg');
+      const downloadLink = document.getElementById('downloadLink');
+      if (!id) {
+        status.textContent = 'Không tìm thấy mã ảnh.';
+        return;
+      }
+      try {
+        const res = await fetch(`/api/photos/${encodeURIComponent(id)}`);
+        if (!res.ok) throw new Error('Ảnh không tồn tại hoặc đã hết hạn.');
+        const data = await res.json();
+        photoImg.src = data.imageDataUrl;
+        photoImg.style.display = 'inline-block';
+        downloadLink.href = data.imageDataUrl;
+        downloadLink.style.display = 'block';
+      } catch (err) {
+        status.textContent = err.message;
+      }
+    })();
+  </script>
+</body>
+</html>

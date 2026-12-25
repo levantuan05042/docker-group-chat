@@ -4,6 +4,9 @@ import { Server } from 'socket.io';
 import cors from 'cors';
 import path from 'path';
 import fs from 'fs';
+import crypto from 'crypto';
+import QRCode from 'qrcode';
+import { WebSocketServer } from 'ws';
 import { fileURLToPath } from 'url';
 import {
   getPublicStatus,
@@ -23,7 +26,7 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '15mb' }));
 
 const server = http.createServer(app);
 const io = new Server(server, {
@@ -151,7 +154,7 @@ const PORTAL_ADMIN_USER = process.env.PORTAL_ADMIN_USER || 'admin';
 const PORTAL_ADMIN_PASS = process.env.PORTAL_ADMIN_PASS || 'admin2468';
 const portalAdminTokens = new Set();
 const portalConfigPath = path.join(__dirname, 'data', 'portal-routes.json');
-const DEFAULT_PORTAL_ROUTES = { lixi: true, giangsinh: true, tuchua: true, longtieng: true };
+const DEFAULT_PORTAL_ROUTES = { lixi: true, giangsinh: true, tuchua: true, longtieng: true, photobooth: true };
 
 function readPortalRoutes() {
   try {
@@ -264,6 +267,144 @@ app.post('/api/tts', async (req, res) => {
   }
 });
 
+// ============================================================================
+// PHOTOBOOTH API (QR share, Google Drive proxy, Phone Remote WS)
+// ============================================================================
+const photoboothStore = new Map();
+const MAX_PHOTOBOOTH_PHOTOS = 60;
+
+app.get('/api/qr', async (req, res) => {
+  const text = String(req.query.text || '').trim();
+  if (!text) return res.status(400).json({ error: 'Missing text parameter' });
+  try {
+    const qrDataUrl = await QRCode.toDataURL(text, {
+      width: 280,
+      margin: 2,
+      color: { dark: '#111827', light: '#ffffff' }
+    });
+    res.json({ qrDataUrl });
+  } catch {
+    res.status(500).json({ error: 'Failed to generate QR' });
+  }
+});
+
+app.post('/api/photos', async (req, res) => {
+  const { imageDataUrl } = req.body || {};
+  if (!imageDataUrl || typeof imageDataUrl !== 'string' || !imageDataUrl.startsWith('data:image/')) {
+    return res.status(400).json({ error: 'Invalid image data' });
+  }
+  const id = crypto.randomBytes(4).toString('hex');
+  if (photoboothStore.size >= MAX_PHOTOBOOTH_PHOTOS) {
+    photoboothStore.delete(photoboothStore.keys().next().value);
+  }
+  photoboothStore.set(id, { imageDataUrl, createdAt: Date.now() });
+
+  const proto = req.headers['x-forwarded-proto'] || req.protocol || 'https';
+  const host = req.headers['x-forwarded-host'] || req.get('host');
+  const shareUrl = `${proto}://${host}/photobooth/photo.html?id=${id}`;
+  try {
+    const qrDataUrl = await QRCode.toDataURL(shareUrl, {
+      width: 280,
+      margin: 2,
+      color: { dark: '#111827', light: '#ffffff' }
+    });
+    res.json({ id, shareUrl, qrDataUrl });
+  } catch {
+    res.json({ id, shareUrl, qrDataUrl: null });
+  }
+});
+
+app.get('/api/photos/:id', (req, res) => {
+  const item = photoboothStore.get(req.params.id);
+  if (!item) return res.status(404).json({ error: 'Photo not found or expired' });
+  res.json(item);
+});
+
+app.post('/api/drive-upload', async (req, res) => {
+  const { scriptUrl, folderId, filename, imageDataUrl } = req.body || {};
+  if (!scriptUrl || !String(scriptUrl).startsWith('https://script.google.com/')) {
+    return res.status(400).json({ error: 'Invalid Google Apps Script URL' });
+  }
+  if (!imageDataUrl || !String(imageDataUrl).startsWith('data:image/')) {
+    return res.status(400).json({ error: 'Invalid image data' });
+  }
+  const base64 = String(imageDataUrl).split(',')[1] || '';
+  try {
+    const resp = await fetch(scriptUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        folderId: folderId || '',
+        filename: filename || `photobooth-${Date.now()}.png`,
+        mimeType: 'image/png',
+        base64
+      })
+    });
+    const text = await resp.text();
+    let parsed = {};
+    try { parsed = JSON.parse(text); } catch { parsed = { raw: text }; }
+    if (!resp.ok || parsed.error) {
+      return res.status(502).json({ error: parsed.error || `Drive upload failed (${resp.status})` });
+    }
+    res.json({ ok: true, ...parsed });
+  } catch (err) {
+    res.status(500).json({ error: err.message || 'Drive upload error' });
+  }
+});
+
+const pbWss = new WebSocketServer({ server, path: '/ws' });
+const pbRooms = new Map();
+pbWss.on('connection', (ws) => {
+  let currentRoom = null;
+  let currentRole = null;
+  ws.on('message', (raw) => {
+    let msg;
+    try { msg = JSON.parse(raw.toString()); } catch { return; }
+    if (msg.type === 'join' && msg.room) {
+      currentRoom = String(msg.room).slice(0, 24);
+      currentRole = msg.role === 'host' ? 'host' : 'remote';
+      if (!pbRooms.has(currentRoom)) pbRooms.set(currentRoom, { host: null, remotes: new Set() });
+      const room = pbRooms.get(currentRoom);
+      if (currentRole === 'host') {
+        room.host = ws;
+        ws.send(JSON.stringify({ type: 'joined', role: 'host', remoteCount: room.remotes.size }));
+      } else {
+        room.remotes.add(ws);
+        ws.send(JSON.stringify({ type: 'joined', role: 'remote', hasHost: Boolean(room.host) }));
+        if (room.host && room.host.readyState === 1) {
+          room.host.send(JSON.stringify({ type: 'remote-status', connected: true, remoteCount: room.remotes.size }));
+        }
+      }
+      return;
+    }
+    if (!currentRoom || !pbRooms.has(currentRoom)) return;
+    const room = pbRooms.get(currentRoom);
+    if (currentRole === 'remote' && room.host && room.host.readyState === 1) {
+      room.host.send(JSON.stringify(msg));
+    } else if (currentRole === 'host') {
+      for (const remote of room.remotes) {
+        if (remote.readyState === 1) remote.send(JSON.stringify(msg));
+      }
+    }
+  });
+  ws.on('close', () => {
+    if (!currentRoom || !pbRooms.has(currentRoom)) return;
+    const room = pbRooms.get(currentRoom);
+    if (currentRole === 'host' && room.host === ws) {
+      room.host = null;
+      for (const r of room.remotes) {
+        if (r.readyState === 1) r.send(JSON.stringify({ type: 'host-disconnected' }));
+      }
+    } else if (currentRole === 'remote') {
+      room.remotes.delete(ws);
+      if (room.host && room.host.readyState === 1) {
+        room.host.send(JSON.stringify({ type: 'remote-status', connected: room.remotes.size > 0, remoteCount: room.remotes.size }));
+      }
+    }
+    if (!room.host && room.remotes.size === 0) pbRooms.delete(currentRoom);
+  });
+});
+
 // Fallback to index.html for SPA (with route-specific <title> so QR scanners/Zalo preview the right title!)
 app.get('*', (req, res, next) => {
   if (req.path.startsWith('/socket.io')) return next();
@@ -275,10 +416,16 @@ app.get('*', (req, res, next) => {
       ((p === '/lixi' || p.startsWith('/lixi/')) && !routes.lixi) ||
       ((p === '/giangsinh' || p === '/giangxinh' || p === '/noel' || p === '/giangsinh/qr') && !routes.giangsinh) ||
       (p === '/tuchua' && !routes.tuchua) ||
-      (p === '/longtieng' && !routes.longtieng);
+      (p === '/longtieng' && !routes.longtieng) ||
+      ((p === '/photobooth' || p.startsWith('/photobooth/')) && !routes.photobooth);
 
     if (disabledRoute) {
       return res.status(403).type('html').send(`<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tạm đóng</title><style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0f172a;color:#f8fafc;font-family:system-ui,sans-serif;text-align:center;padding:20px}.box{background:#1e293b;border:1px solid rgba(148,163,184,.25);border-radius:16px;padding:28px;max-width:400px}a{display:inline-block;margin-top:16px;padding:10px 18px;background:#38bdf8;color:#0f172a;text-decoration:none;border-radius:10px;font-weight:700}</style></head><body><div class="box"><div style="font-size:2.4rem">🔒</div><h2>Chương trình tạm đóng</h2><p style="color:#cbd5e1;font-size:.92rem">Liên kết này hiện đang được quản trị viên tạm khóa.</p><a href="/">🏠 Về Trang Chủ</a></div></body></html>`);
+    }
+
+    if (p === '/photobooth') {
+      const pbIndex = path.join(clientDistPath, 'photobooth', 'index.html');
+      if (fs.existsSync(pbIndex)) return res.sendFile(pbIndex);
     }
 
     if (p === '/admin') {

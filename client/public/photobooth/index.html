@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Văn Hóa Số Photobooth</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/photobooth/styles.css" />
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="brand">
+      <div class="brand-badge">📸</div>
+      <h1>Văn Hóa Số Photobooth</h1>
+    </div>
+    <div class="topbar-actions">
+      <span id="remoteStatusBadge" class="status-pill hidden">ĐT: Chưa kết nối</span>
+      <button id="openHistoryBtn" class="btn btn-secondary">🖼 Ảnh đã chụp (<span id="historyCount">0</span>)</button>
+      <button id="openDriveModalBtn" class="btn btn-secondary">☁️ Google Drive</button>
+      <button id="openPhoneModalBtn" class="btn btn-secondary">📱 Kết nối ĐT</button>
+      <button id="toggleSidebarBtn" class="btn btn-primary" title="Ẩn/hiện bảng chỉnh để mở rộng khung hình">👁 Ẩn bảng chỉnh</button>
+      <button id="fullscreenBtn" class="btn btn-secondary" title="Toàn màn hình">⛶</button>
+    </div>
+  </header>
+
+  <main class="workspace no-print">
+    <!-- Left 2/3: Clean Camera Stage -->
+    <section class="stage-card">
+      <div class="camera-toolbar">
+        <div class="camera-select-group">
+          <select id="cameraSelect" aria-label="Chọn camera"></select>
+          <button id="refreshCamBtn" class="btn btn-icon" title="Làm mới camera">🔄</button>
+        </div>
+        <div class="camera-toggles">
+          <button id="ringLightBtn" class="btn btn-chip" title="Đèn chiếu sáng">💡 Đèn</button>
+          <button id="soundBtn" class="btn btn-chip active" title="Âm thanh">🔊 Âm</button>
+          <button id="mirrorBtn" class="btn btn-chip active" title="Lật gương">🪞 Lật</button>
+        </div>
+      </div>
+
+      <div class="viewport-stage">
+        <div class="viewport-wrapper ratio-3x4" id="viewportWrapper">
+          <video id="cameraVideo" autoplay playsinline muted></video>
+          <canvas id="snapCanvas" class="snap-canvas hidden"></canvas>
+          <canvas id="stickerOverlayCanvas" class="sticker-overlay-canvas"></canvas>
+          <canvas id="liveDecorCanvas" class="live-decor-canvas"></canvas>
+          <div id="gridOverlay" class="grid-overlay hidden"></div>
+          <div id="flashOverlay" class="flash-overlay"></div>
+          <div id="countdownOverlay" class="countdown-overlay hidden">3</div>
+          <div id="shotBadge" class="shot-badge hidden">Tấm 1 / 1</div>
+          <div id="aiTipBanner" class="ai-tip-banner hidden"></div>
+          <div id="cameraError" class="camera-error hidden">
+            <p id="cameraErrorText">Không thể truy cập camera.</p>
+            <button id="retryCamBtn" class="btn btn-primary">Thử kết nối lại</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="capture-bar">
+        <div class="timer-group">
+          <button class="btn btn-chip timer-opt" data-sec="0">0s</button>
+          <button class="btn btn-chip timer-opt active" data-sec="3">3s</button>
+          <button class="btn btn-chip timer-opt" data-sec="5">5s</button>
+        </div>
+
+        <button id="startShootBtn" class="btn btn-shutter">
+          <span class="shutter-dot"></span>
+          <span id="shootBtnLabel">Chụp ảnh (1 tấm)</span>
+        </button>
+
+        <button id="resetShotsBtn" class="btn btn-secondary" disabled>↺ Chụp lại</button>
+      </div>
+    </section>
+
+    <!-- Right 1/3: Simple Single-View Controls (No Tabs) -->
+    <aside class="sidebar-card" style="overflow-y:auto;">
+      <div class="panel-section">
+        <h3>Kích thước & Bố cục</h3>
+        <div class="pill-grid three-col" id="ratioOptions" style="margin-bottom:8px;">
+          <button class="opt-btn active" data-ratio="3:4">Dọc 3×4</button>
+          <button class="opt-btn" data-ratio="4:3">Ngang 4×3</button>
+          <button class="opt-btn" data-ratio="1:1">Vuông 1×1</button>
+        </div>
+        <div class="pill-grid three-col" id="layoutOptions">
+          <button class="opt-btn active" data-layout="1x1">1 tấm</button>
+          <button class="opt-btn" data-layout="1x4">4 tấm dọc</button>
+          <button class="opt-btn" data-layout="2x2">Lưới 2×2</button>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <h3>Tone màu</h3>
+        <div class="pill-grid three-col" id="filterOptions">
+          <button class="opt-btn active" data-filter="none">Tự nhiên</button>
+          <button class="opt-btn" data-filter="korea">Hàn Quốc</button>
+          <button class="opt-btn" data-filter="vintage">Kodak</button>
+          <button class="opt-btn" data-filter="bw">Đen trắng</button>
+          <button class="opt-btn" data-filter="warm">Hoàng hôn</button>
+          <button class="opt-btn" data-filter="dreamy">Mơ màng</button>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <h3>Khung viền</h3>
+        <div class="theme-grid" id="themeOptions">
+          <button class="theme-dot" data-theme="none" style="background:#f8fafc;color:#475569;border-style:dashed;" title="Bỏ viền">Bỏ viền</button>
+          <button class="theme-dot active" data-theme="midnight" style="background:#0f172a;color:#f8fafc;">Đen</button>
+          <button class="theme-dot" data-theme="classic" style="background:#ffffff;color:#111827;">Trắng</button>
+          <button class="theme-dot" data-theme="glassos" style="background:linear-gradient(135deg,#e0e7ff,#f8fafc);color:#312e81;">Glass</button>
+          <button class="theme-dot" data-theme="magazine" style="background:#fafaf9;color:#1c1917;">Tạp chí</button>
+          <button class="theme-dot" data-theme="receipt" style="background:#f4f4f5;color:#18181b;border-style:dotted;">Hóa đơn</button>
+          <button class="theme-dot" data-theme="aurora" style="background:linear-gradient(135deg,#a5f3fc,#f0abfc,#fde047);color:#1e1b4b;">Cực quang</button>
+          <button class="theme-dot" data-theme="chrome" style="background:linear-gradient(135deg,#e2e8f0,#94a3b8,#f8fafc);color:#0f172a;">Chrome</button>
+          <button class="theme-dot" data-theme="film" style="background:#18181b;color:#facc15;border-style:dashed;">Film</button>
+          <button class="theme-dot" data-theme="sakura" style="background:linear-gradient(135deg,#fbcfe8,#fdf2f8);color:#9d174d;">Hoa</button>
+          <button class="theme-dot" data-theme="gold" style="background:linear-gradient(135deg,#1c1917,#44403c);color:#fbbf24;">Gold</button>
+          <button class="theme-dot" data-theme="tet2027" style="background:linear-gradient(135deg,#991b1b,#f59e0b);color:#fef08a;">Tết 27</button>
+          <button class="theme-dot" data-theme="noel" style="background:linear-gradient(135deg,#14532d,#b91c1c);color:#fff;">Noel</button>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <h3>Chữ trên khung</h3>
+        <div class="caption-row">
+          <input id="captionInput" type="text" maxlength="40" value="VĂN HÓA SỐ • PHOTOBOOTH" placeholder="Nhập chữ dưới ảnh..." />
+          <label class="checkbox-inline">
+            <input id="dateToggle" type="checkbox" checked />
+            <span>Ngày</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <h3 style="margin:0;">Filter 3D (Snap AR)</h3>
+          <button id="openSnapModalBtn" class="btn btn-secondary" style="padding:4px 10px;font-size:0.75rem;">⚙️ Cài đặt</button>
+        </div>
+        <div id="snapLensBar" class="snap-lens-bar">
+          <span class="hint-text">Chưa kết nối Snap AR.</span>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Hidden canvas for compositing final output -->
+  <canvas id="resultCanvas" style="display:none;"></canvas>
+
+  <!-- Print Area -->
+  <div id="printArea" class="print-only">
+    <img id="printImage" alt="Photobooth Print" />
+  </div>
+
+  <!-- Modal: Zoomed Photo Review -->
+  <div id="reviewModal" class="modal hidden no-print">
+    <div class="modal-card modal-review">
+      <div class="modal-header">
+        <h2>✨ Xem lại ảnh vừa chụp</h2>
+        <button id="closeReviewModalBtn" class="btn btn-icon">✕</button>
+      </div>
+      <div class="review-body">
+        <div class="review-photo-pane">
+          <img id="reviewImg" alt="Ảnh phóng to" />
+        </div>
+        <div class="review-side-pane">
+          <div class="review-actions">
+            <button id="reviewDownloadBtn" class="btn btn-primary">⬇ Tải xuống máy</button>
+            <button id="reviewPrintBtn" class="btn btn-primary">🖨 In ảnh (Máy in)</button>
+            <button id="reviewDriveBtn" class="btn btn-secondary">☁️ Lưu lên Google Drive</button>
+            <div id="reviewDriveStatus" class="drive-status"></div>
+          </div>
+
+          <div class="review-qr-card">
+            <p class="review-qr-title">📲 Quét QR để tải ảnh về điện thoại</p>
+            <div class="qr-box qr-box-sm">
+              <img id="reviewQrImg" alt="QR tải ảnh" />
+            </div>
+            <a id="reviewDirectLink" href="#" target="_blank" class="link-copy">Đang tạo link QR...</a>
+          </div>
+
+          <button id="reviewNewShootBtn" class="btn btn-shutter" style="width:100%;">📸 Chụp tấm mới</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Snap Camera Kit Settings -->
+  <div id="snapModal" class="modal hidden no-print">
+    <div class="modal-card modal-wide" style="max-width:540px;text-align:left;">
+      <div class="modal-header">
+        <h2>👻 Kết nối Snap Camera Kit (Filter 3D)</h2>
+        <button id="closeSnapModalBtn" class="btn btn-icon">✕</button>
+      </div>
+      <div class="drive-form">
+        <label class="field-label" for="snapTokenInput">1. Snap Camera Kit API Token:</label>
+        <input id="snapTokenInput" type="text" placeholder="Dán API Token từ kit.snapchat.com..." />
+
+        <label class="field-label" for="snapGroupInput">2. Lens Group ID:</label>
+        <input id="snapGroupInput" type="text" placeholder="Dán Group ID chứa các Lens..." />
+
+        <div style="display:flex;gap:8px;margin-top:6px;">
+          <button id="saveSnapBtn" class="btn btn-primary" style="flex:1;">🚀 Kết nối & Tải Filter 3D</button>
+          <button id="disableSnapBtn" class="btn btn-secondary">Tắt Snap AR</button>
+        </div>
+        <p id="snapSaveMsg" class="hint-text"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Google Drive Settings -->
+  <div id="driveModal" class="modal hidden no-print">
+    <div class="modal-card modal-wide" style="max-width:560px;text-align:left;">
+      <div class="modal-header">
+        <h2>☁️ Kết nối Google Drive lưu ảnh</h2>
+        <button id="closeDriveModalBtn" class="btn btn-icon">✕</button>
+      </div>
+      <div class="drive-form">
+        <label class="field-label" for="driveFolderInput">1. Link thư mục Google Drive:</label>
+        <input id="driveFolderInput" type="text" placeholder="https://drive.google.com/drive/folders/1AbC..." />
+
+        <label class="field-label" for="driveScriptInput">2. Link Apps Script Web App:</label>
+        <input id="driveScriptInput" type="text" placeholder="https://script.google.com/macros/s/.../exec" />
+
+        <label class="checkbox-inline" style="margin-top:4px;">
+          <input id="driveAutoUpload" type="checkbox" checked />
+          <span>Tự động lưu lên Google Drive ngay sau khi chụp xong</span>
+        </label>
+
+        <div style="display:flex;gap:8px;margin-top:6px;">
+          <button id="saveDriveBtn" class="btn btn-primary" style="flex:1;">💾 Lưu cấu hình Drive</button>
+          <a id="openDriveFolderLink" href="https://drive.google.com" target="_blank" class="btn btn-secondary">📂 Mở thư mục</a>
+        </div>
+        <p id="driveSaveMsg" class="hint-text" style="color:#059669;"></p>
+
+        <details class="script-guide">
+          <summary>📖 Hướng dẫn lấy Link Apps Script</summary>
+          <ol>
+            <li>Vào <a href="https://script.google.com" target="_blank">script.google.com</a> → <strong>Dự án mới</strong>.</li>
+            <li>Dán đoạn code bên dưới vào, bấm <strong>Triển khai → Ứng dụng web</strong> (Quyền truy cập: <em>Bất kỳ ai</em>).</li>
+            <li>Copy URL dán vào ô số 2 ở trên.</li>
+          </ol>
+          <pre id="appsScriptCode">function doPost(e) {
+  var data = JSON.parse(e.postData.contents);
+  var folder = data.folderId ? DriveApp.getFolderById(data.folderId) : DriveApp.getRootFolder();
+  var blob = Utilities.newBlob(Utilities.base64Decode(data.base64), data.mimeType || 'image/png', data.filename || 'photobooth.png');
+  var file = folder.createFile(blob);
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, fileId: file.getId(), url: file.getUrl() })).setMimeType(ContentService.MimeType.JSON);
+}</pre>
+          <button id="copyScriptBtn" class="btn btn-secondary" style="padding:6px 10px;font-size:0.78rem;">📋 Copy mã Apps Script</button>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: History / Review Old Photos -->
+  <div id="historyModal" class="modal hidden no-print">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h2>🖼 Thư viện ảnh đã chụp</h2>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button id="clearHistoryBtn" class="btn btn-secondary" style="padding:6px 10px;font-size:0.78rem;">🗑 Xóa tất cả</button>
+          <button id="closeHistoryModalBtn" class="btn btn-icon">✕</button>
+        </div>
+      </div>
+      <div id="historyEmpty" class="modal-desc">Chưa có ảnh nào được lưu. Hãy chụp một tấm ảnh nhé!</div>
+      <div id="historyGrid" class="history-grid"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Connect Phone -->
+  <div id="phoneModal" class="modal hidden no-print">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>📱 Kết nối điện thoại</h2>
+        <button id="closePhoneModalBtn" class="btn btn-icon">✕</button>
+      </div>
+      <p class="modal-desc">Quét mã QR bằng điện thoại để dùng làm nút bấm chụp từ xa hoặc truyền camera điện thoại.</p>
+      <div class="qr-box">
+        <img id="pairingQrImg" alt="Pairing QR" />
+      </div>
+      <p class="link-copy" id="pairingUrlText"></p>
+    </div>
+  </div>
+
+  <!-- Modal: Share Photo QR -->
+  <div id="shareModal" class="modal hidden no-print">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>📲 Quét để tải ảnh</h2>
+        <button id="closeShareModalBtn" class="btn btn-icon">✕</button>
+      </div>
+      <div class="qr-box">
+        <img id="shareQrImg" alt="Photo Share QR" />
+      </div>
+      <a id="shareDirectLink" href="#" target="_blank" class="link-copy">Mở link ảnh</a>
+    </div>
+  </div>
+
+  <script src="/photobooth/app.js"></script>
+</body>
+</html>

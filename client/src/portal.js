@@ -28,6 +28,13 @@ const PORTAL_APPS = [
     title: 'Lồng Tiếng AI',
     desc: 'Chuyển văn bản thành giọng đọc AI tự nhiên (Tiếng Việt, Anh, Nhật, Hàn) và tải file MP3.',
     cta: 'Mở /longtieng →'
+  },
+  {
+    href: '/photobooth',
+    icon: '📸',
+    title: 'Văn Hóa Số Photobooth',
+    desc: 'Chụp ảnh lấy ngay với khung Tết 2027, Noel, Glass OS, Filter 3D Snap AR, in ảnh, QR & lưu Google Drive.',
+    cta: 'Mở /photobooth →'
   }
 ];
 
@@ -41,7 +48,7 @@ export async function initPortalApp() {
     if (el) el.style.display = 'none';
   });
 
-  let routeStatus = { lixi: true, giangsinh: true, tuchua: true, longtieng: true };
+  let routeStatus = { lixi: true, giangsinh: true, tuchua: true, longtieng: true, photobooth: true };
   try {
     const resp = await fetch('/api/portal/routes');
     if (resp.ok) {

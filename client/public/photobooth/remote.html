@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Điều khiển ĐT - Văn Hóa Số Photobooth</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #0b0f19;
+      color: #f3f4f6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+    }
+    .card {
+      background: #131a2a;
+      border: 1px solid #2a354f;
+      border-radius: 18px;
+      padding: 24px;
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    h1 { font-size: 1.2rem; }
+    .status {
+      font-size: 0.85rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #1b2438;
+      color: #9ca3af;
+      align-self: center;
+    }
+    .status.ok { color: #34d399; background: rgba(16,185,129,0.14); }
+    video {
+      width: 100%;
+      border-radius: 12px;
+      background: #000;
+      aspect-ratio: 4/3;
+      object-fit: cover;
+      display: none;
+    }
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+    }
+    .btn-shutter {
+      background: linear-gradient(135deg, #ec4899, #6366f1);
+      padding: 20px;
+      font-size: 1.15rem;
+    }
+    .btn-cam { background: #1f2937; border: 1px solid #374151; }
+    .btn-switch { background: #312e81; display: none; }
+    .hint { font-size: 0.8rem; color: #9ca3af; line-height: 1.4; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>📱 Kết nối Photobooth</h1>
+    <div id="statusBadge" class="status">Đang kết nối...</div>
+    <video id="localPreview" autoplay playsinline muted></video>
+    <button id="shutterBtn" class="btn btn-shutter">📸 Bấm chụp từ xa</button>
+    <button id="streamCamBtn" class="btn btn-cam">📹 Dùng Camera ĐT này làm nguồn chụp</button>
+    <button id="switchFacingBtn" class="btn btn-switch">🔄 Đổi Camera Trước / Sau</button>
+    <p class="hint" id="hintText">Phòng: <strong id="roomLabel"></strong></p>
+  </div>
+  <script src="/photobooth/remote.js"></script>
+</body>
+</html>
