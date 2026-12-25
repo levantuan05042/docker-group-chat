@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Văn Hóa Số Photobooth</title>
+  <title>Photobooth Studio</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff3b8b'/%3E%3Cstop offset='0.55' stop-color='%236366f1'/%3E%3Cstop offset='1' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Crect x='14' y='21' width='36' height='26' rx='7' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Ccircle cx='32' cy='34' r='7.5' fill='none' stroke='%23fff' stroke-width='4'/%3E%3Cpath d='M24 21l3-5h10l3 5' fill='none' stroke='%23fff' stroke-width='4' stroke-linejoin='round'/%3E%3Ccircle cx='43' cy='27' r='2.2' fill='%23fff'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -12,8 +13,17 @@
 <body>
   <header class="topbar no-print">
     <div class="brand">
-      <div class="brand-badge">📸</div>
-      <h1>Văn Hóa Số Photobooth</h1>
+      <div class="brand-badge">
+        <svg viewBox="0 0 32 32" width="22" height="22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 11a3 3 0 0 1 3-3h2.2l1.6-2.5a1.5 1.5 0 0 1 1.3-.7h5.8a1.5 1.5 0 0 1 1.3.7L21.8 8H24a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V11z"/>
+          <circle cx="16" cy="17" r="4.5"/>
+          <circle cx="23" cy="12" r="1" fill="#fff" stroke="none"/>
+        </svg>
+      </div>
+      <div class="brand-title-wrap">
+        <h1>PHOTOBOOTH</h1>
+        <span class="brand-tag">STUDIO</span>
+      </div>
     </div>
     <div class="topbar-actions">
       <span id="remoteStatusBadge" class="status-pill hidden">ĐT: Chưa kết nối</span>
@@ -124,7 +134,7 @@
       <div class="panel-section">
         <h3>Chữ trên khung</h3>
         <div class="caption-row">
-          <input id="captionInput" type="text" maxlength="40" value="VĂN HÓA SỐ • PHOTOBOOTH" placeholder="Nhập chữ dưới ảnh..." />
+          <input id="captionInput" type="text" maxlength="40" value="PHOTOBOOTH • 2027" placeholder="Nhập chữ dưới ảnh..." />
           <label class="checkbox-inline">
             <input id="dateToggle" type="checkbox" checked />
             <span>Ngày</span>

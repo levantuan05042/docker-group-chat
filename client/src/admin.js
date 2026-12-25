@@ -5,7 +5,7 @@ const ROUTE_ITEMS = [
   { key: 'giangsinh', icon: '🎄', label: 'Giáng Sinh An Lành (/giangsinh)' },
   { key: 'tuchua', icon: '🪷', label: 'Chùa Vừa Làm Vừa Tu 3D (/tuchua)' },
   { key: 'longtieng', icon: '🎙️', label: 'Lồng Tiếng AI (/longtieng)' },
-  { key: 'photobooth', icon: '📸', label: 'Văn Hóa Số Photobooth (/photobooth)' }
+  { key: 'photobooth', icon: '📸', label: 'Photobooth Studio (/photobooth)' }
 ];
 
 class PortalAdminApp {

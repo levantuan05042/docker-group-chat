@@ -73,14 +73,32 @@ body.ring-light-on {
   box-shadow: 0 6px 16px rgba(255, 59, 139, 0.28);
 }
 
+.brand-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .brand h1 {
   font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
-  font-size: 1.18rem;
+  font-size: 1.3rem;
   font-weight: 800;
-  letter-spacing: -0.02em;
-  background: linear-gradient(135deg, #0f172a 20%, #4f46e5 100%);
+  letter-spacing: 0.06em;
+  background: linear-gradient(135deg, #0f172a 0%, #6366f1 55%, #ec4899 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
+}
+
+.brand-tag {
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #eef2ff, #fce7f3);
+  color: #6366f1;
+  border: 1px solid #c7d2fe;
 }
 
 .subtitle {

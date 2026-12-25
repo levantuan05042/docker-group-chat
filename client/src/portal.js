@@ -32,7 +32,7 @@ const PORTAL_APPS = [
   {
     href: '/photobooth',
     icon: '📸',
-    title: 'Văn Hóa Số Photobooth',
+    title: 'Photobooth Studio',
     desc: 'Chụp ảnh lấy ngay với khung Tết 2027, Noel, Glass OS, Filter 3D Snap AR, in ảnh, QR & lưu Google Drive.',
     cta: 'Mở /photobooth →'
   }
