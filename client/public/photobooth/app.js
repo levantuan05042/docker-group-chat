@@ -977,7 +977,8 @@
     resetShotsBtn.disabled = false;
 
     const finalDataUrl = resultCanvas.toDataURL('image/png');
-    openReviewModal(finalDataUrl, true);
+    const fastUploadUrl = resultCanvas.toDataURL('image/jpeg', 0.92);
+    openReviewModal(finalDataUrl, true, fastUploadUrl);
   }
 
   function renderShotsTray() {
@@ -2157,9 +2158,11 @@
 
   // --- Zoomed Review Modal (with QR, Print, Download, Google Drive) ---
   let currentReviewDataUrl = '';
+  let currentUploadDataUrl = '';
 
-  async function openReviewModal(imageDataUrl, autoDrive = false) {
+  async function openReviewModal(imageDataUrl, autoDrive = false, uploadDataUrl = '') {
     currentReviewDataUrl = imageDataUrl;
+    currentUploadDataUrl = uploadDataUrl || imageDataUrl;
     reviewImg.src = imageDataUrl;
     reviewQrImg.removeAttribute('src');
     reviewDirectLink.textContent = 'Đang tạo mã QR...';
@@ -2167,27 +2170,33 @@
     reviewDriveStatus.textContent = '';
     reviewModal.classList.remove('hidden');
 
-    // Generate QR for downloading to phone
+    // Generate QR for downloading to phone (use lightweight JPEG so it's instant)
     try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 20000);
       const res = await fetch('/api/photos', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ imageDataUrl })
+        body: JSON.stringify({ imageDataUrl: currentUploadDataUrl }),
+        signal: controller.signal
       });
+      clearTimeout(timer);
       const data = await res.json();
       if (data.qrDataUrl) {
         reviewQrImg.src = data.qrDataUrl;
         reviewDirectLink.href = data.shareUrl;
         reviewDirectLink.textContent = 'Mở link tải ảnh';
+      } else {
+        reviewDirectLink.textContent = 'Không tạo được mã QR';
       }
     } catch {
-      reviewDirectLink.textContent = 'Không tạo được mã QR';
+      reviewDirectLink.textContent = 'Lỗi tạo mã QR (hãy thử chụp lại)';
     }
 
     // Auto-upload to Google Drive if configured
     const cfg = getDriveConfig();
     if (autoDrive && cfg.autoUpload && cfg.scriptUrl) {
-      uploadToGoogleDrive(imageDataUrl);
+      uploadToGoogleDrive(currentUploadDataUrl);
     } else if (cfg.folderUrl && !cfg.scriptUrl) {
       reviewDriveStatus.textContent = 'Đã gắn link Drive (cần thêm Apps Script URL để tự động lưu).';
     }
@@ -2208,8 +2217,8 @@
   });
 
   reviewDriveBtn.addEventListener('click', () => {
-    if (!currentReviewDataUrl) return;
-    uploadToGoogleDrive(currentReviewDataUrl);
+    if (!currentUploadDataUrl) return;
+    uploadToGoogleDrive(currentUploadDataUrl);
   });
 
   closeReviewModalBtn.addEventListener('click', () => reviewModal.classList.add('hidden'));
@@ -2258,16 +2267,20 @@
     reviewDriveBtn.disabled = true;
     reviewDriveStatus.textContent = '⏳ Đang lưu ảnh lên Google Drive...';
     try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 25000);
       const res = await fetch('/api/drive-upload', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           scriptUrl: cfg.scriptUrl,
           folderId: extractDriveFolderId(cfg.folderUrl),
-          filename: `vanhoaso-${Date.now()}.png`,
+          filename: `photobooth-${Date.now()}.jpg`,
           imageDataUrl
-        })
+        }),
+        signal: controller.signal
       });
+      clearTimeout(timer);
       const data = await res.json();
       if (!res.ok || data.error) throw new Error(data.error || 'Lỗi upload');
       reviewDriveStatus.textContent = '✅ Đã lưu vào thư mục Google Drive của bạn!';

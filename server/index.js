@@ -26,7 +26,7 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 app.use(cors());
-app.use(express.json({ limit: '15mb' }));
+app.use(express.json({ limit: '50mb' }));
 
 const server = http.createServer(app);
 const io = new Server(server, {
@@ -328,6 +328,7 @@ app.post('/api/drive-upload', async (req, res) => {
   if (!imageDataUrl || !String(imageDataUrl).startsWith('data:image/')) {
     return res.status(400).json({ error: 'Invalid image data' });
   }
+  const isJpeg = String(imageDataUrl).startsWith('data:image/jpeg');
   const base64 = String(imageDataUrl).split(',')[1] || '';
   try {
     const resp = await fetch(scriptUrl, {
@@ -335,8 +336,8 @@ app.post('/api/drive-upload', async (req, res) => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         folderId: folderId || '',
-        filename: filename || `photobooth-${Date.now()}.png`,
-        mimeType: 'image/png',
+        filename: filename || `photobooth-${Date.now()}.${isJpeg ? 'jpg' : 'png'}`,
+        mimeType: isJpeg ? 'image/jpeg' : 'image/png',
         base64
       })
     });
