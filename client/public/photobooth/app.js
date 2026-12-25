@@ -2170,6 +2170,14 @@
     reviewDriveStatus.textContent = '';
     reviewModal.classList.remove('hidden');
 
+    // Auto-upload to Google Drive in parallel (don't wait for QR!)
+    const cfg = getDriveConfig();
+    if (autoDrive && cfg.autoUpload !== false && cfg.scriptUrl) {
+      uploadToGoogleDrive(currentUploadDataUrl);
+    } else if (cfg.folderUrl && !cfg.scriptUrl) {
+      reviewDriveStatus.textContent = 'Đã gắn link Drive (cần thêm Apps Script URL để tự động lưu).';
+    }
+
     // Generate QR for downloading to phone (use lightweight JPEG so it's instant)
     try {
       const controller = new AbortController();
@@ -2191,14 +2199,6 @@
       }
     } catch {
       reviewDirectLink.textContent = 'Lỗi tạo mã QR (hãy thử chụp lại)';
-    }
-
-    // Auto-upload to Google Drive if configured
-    const cfg = getDriveConfig();
-    if (autoDrive && cfg.autoUpload && cfg.scriptUrl) {
-      uploadToGoogleDrive(currentUploadDataUrl);
-    } else if (cfg.folderUrl && !cfg.scriptUrl) {
-      reviewDriveStatus.textContent = 'Đã gắn link Drive (cần thêm Apps Script URL để tự động lưu).';
     }
   }
 
