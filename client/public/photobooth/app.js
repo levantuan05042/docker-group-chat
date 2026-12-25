@@ -54,6 +54,7 @@
   const closePhoneModalBtn = document.getElementById('closePhoneModalBtn');
   const viewportWrapper = document.getElementById('viewportWrapper');
   const aiEnhanceBtn = document.getElementById('aiEnhanceBtn');
+  const switchFacingBtn = document.getElementById('switchFacingBtn');
   const ringLightBtn = document.getElementById('ringLightBtn');
   const soundBtn = document.getElementById('soundBtn');
   const aiPoseBtn = document.getElementById('aiPoseBtn');
@@ -137,6 +138,7 @@
     remoteStream: null,
     usingRemoteCam: false,
     mirrored: true,
+    facingMode: 'user',
     aiEnhance: true,
     soundEnabled: true,
     ringLight: false,
@@ -255,8 +257,8 @@
 
     const constraints = {
       video: deviceId
-        ? { deviceId: { exact: deviceId }, width: { ideal: 1920 }, height: { ideal: 1440 } }
-        : { facingMode: 'user', width: { ideal: 1920 }, height: { ideal: 1440 } },
+        ? { deviceId: { exact: deviceId }, width: { ideal: 3840 }, height: { ideal: 2160 } }
+        : { facingMode: state.facingMode, width: { ideal: 3840 }, height: { ideal: 2160 } },
       audio: false
     };
 
@@ -310,12 +312,12 @@
   }
 
   function getTargetDimensions(ratio) {
-    if (ratio === '3:4') return { w: 900, h: 1200 };
-    if (ratio === '1:1') return { w: 1000, h: 1000 };
-    if (ratio === '9:16') return { w: 720, h: 1280 };
-    if (ratio === '16:9') return { w: 1280, h: 720 };
-    if (ratio === '2:3') return { w: 800, h: 1200 };
-    return { w: 1200, h: 900 };
+    if (ratio === '3:4') return { w: 1800, h: 2400 };
+    if (ratio === '1:1') return { w: 2000, h: 2000 };
+    if (ratio === '9:16') return { w: 1440, h: 2560 };
+    if (ratio === '16:9') return { w: 2560, h: 1440 };
+    if (ratio === '2:3') return { w: 1600, h: 2400 };
+    return { w: 2400, h: 1800 };
   }
 
   // Spring physics state for cute 3D swaying/bouncing
@@ -1133,8 +1135,12 @@
     }
   }
 
-  function drawFrameDecor(targetCtx, w, h, theme, timeSec = 0) {
+  function drawFrameDecor(targetCtx, rawW, rawH, theme, timeSec = 0) {
     targetCtx.save();
+    const s = Math.max(0.5, rawW / 490);
+    targetCtx.scale(s, s);
+    const w = rawW / s;
+    const h = rawH / s;
     const pulse = 0.65 + 0.35 * Math.sin(timeSec * 3.2);
 
     if (theme.style === 'film') {
@@ -1517,35 +1523,35 @@
     const total = LAYOUT_COUNTS[state.layout];
     const theme = THEMES[state.theme] || THEMES.midnight;
     const isBorderless = theme.style === 'none';
-    const pad = isBorderless ? (state.layout === '1x1' ? 0 : 8) : state.framePadding;
-    const gap = isBorderless ? 8 : Math.max(14, Math.round(pad * 0.65));
-    const footerH = isBorderless ? 0 : 110;
+    const pad = isBorderless ? (state.layout === '1x1' ? 0 : 16) : state.framePadding * 2;
+    const gap = isBorderless ? 16 : Math.max(24, Math.round(pad * 0.65));
+    const footerH = isBorderless ? 0 : 200;
 
     let cols = 1;
     let rows = total;
-    let cellW = 450;
-    let cellH = 600;
+    let cellW = 900;
+    let cellH = 1200;
 
     const ratioDims = {
-      '3:4': [450, 600],
-      '4:3': [560, 420],
-      '1:1': [500, 500],
-      '9:16': [360, 640],
-      '16:9': [640, 360],
-      '2:3': [420, 630]
+      '3:4': [900, 1200],
+      '4:3': [1120, 840],
+      '1:1': [1000, 1000],
+      '9:16': [720, 1280],
+      '16:9': [1280, 720],
+      '2:3': [840, 1260]
     };
-    [cellW, cellH] = ratioDims[state.aspectRatio] || [450, 600];
+    [cellW, cellH] = ratioDims[state.aspectRatio] || [900, 1200];
 
     if (state.layout === '2x2') {
       cols = 2;
       rows = 2;
-      cellW = Math.round(cellW * 0.85);
-      cellH = Math.round(cellH * 0.85);
+      cellW = Math.round(cellW * 0.9);
+      cellH = Math.round(cellH * 0.9);
     } else if (state.layout === '1x1') {
       cols = 1;
       rows = 1;
-      cellW = Math.round(cellW * 1.35);
-      cellH = Math.round(cellH * 1.35);
+      cellW = Math.round(cellW * 1.6);
+      cellH = Math.round(cellH * 1.6);
     }
 
     const canvasW = pad * 2 + cols * cellW + (cols - 1) * gap;
@@ -1553,6 +1559,8 @@
 
     resultCanvas.width = canvasW;
     resultCanvas.height = canvasH;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
 
     // Background fill
     const gradStyles = ['gradient', 'sakura', 'galaxy', 'kawaii', 'tet2027', 'noel', 'valentine', 'birthday', 'halloween'];
@@ -1624,7 +1632,7 @@
           : '"Segoe UI", sans-serif';
 
       ctx.fillStyle = theme.text;
-      ctx.font = `700 26px ${fontFamily}`;
+      ctx.font = `800 50px ${fontFamily}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(caption, canvasW / 2, footerCenterY);
@@ -1637,8 +1645,8 @@
           year: 'numeric'
         });
         ctx.fillStyle = theme.sub;
-        ctx.font = '500 18px "Segoe UI", sans-serif';
-        ctx.fillText(dateStr, canvasW / 2, footerCenterY + 32);
+        ctx.font = '600 32px "Plus Jakarta Sans", "Segoe UI", sans-serif';
+        ctx.fillText(dateStr, canvasW / 2, footerCenterY + 58);
       }
     }
 
@@ -1998,6 +2006,14 @@
   aiEnhanceBtn?.addEventListener('click', () => {
     state.aiEnhance = !state.aiEnhance;
     aiEnhanceBtn.classList.toggle('active', state.aiEnhance);
+  });
+
+  switchFacingBtn?.addEventListener('click', () => {
+    state.facingMode = state.facingMode === 'user' ? 'environment' : 'user';
+    state.mirrored = state.facingMode === 'user';
+    mirrorBtn?.classList.toggle('active', state.mirrored);
+    switchFacingBtn.textContent = state.facingMode === 'environment' ? '📱 Cam Sau' : '📱 Cam Trước';
+    startCamera();
   });
 
   ringLightBtn?.addEventListener('click', () => {

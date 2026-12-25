@@ -75,7 +75,7 @@
     }
     try {
       localStream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode, width: { ideal: 1280 }, height: { ideal: 960 } },
+        video: { facingMode, width: { ideal: 3840 }, height: { ideal: 2160 } },
         audio: false
       });
       localPreview.srcObject = localStream;
